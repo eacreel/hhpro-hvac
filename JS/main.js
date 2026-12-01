@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    The landing page shown after login. A grid of tiles:
      - Projects (top-left, distinct styling) -> 'projects' view
-     - Cook Select / Price Select logo links (new tab)
+     - Cook Select / Price Engineering Toolkit logo links (new tab)
      - One tile per product type               -> 'product' view
    Calculators-only accounts (Manufacturer) get the Calculators
    tile alone.
@@ -142,7 +142,7 @@
             cardClass: 'select-link-dark'
         },
         {
-            name: 'Price Select',
+            name: 'Price Engineering Toolkit',
             // Price's Engineer Toolkit page (links to their selection
             // software and sign-in).
             url: 'https://priceindustries.com/resources/software/engineer-toolkit/',
