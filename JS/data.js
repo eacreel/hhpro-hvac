@@ -88,10 +88,14 @@
             pictureFile: 'DATA/PICTURES/MINI SPLITS.jpg',
             assetsFolder: 'ASSETS/MINI SPLITS',
             tileClass: 'tile-mini-splits',
+            // Since 12.03.2026 the schedule shows only MINI SPLIT DATA.xlsx
+            // values (no capacity tables / dropdowns), so mini splits are
+            // left out of Design Search too.
+            excludeFromDesignSearch: true,
             // Hide every column with nothing but "-" (or blanks) in the rows
-            // in view: multi splits have no LDB / LWB / sensible / heat pump
-            // capacity, 1:1 systems no Available Capacity. Browse page per
-            // the filters; project schedule + exports per the project items.
+            // in view: multi splits have no sensible / heat pump capacity,
+            // 1:1 systems no Available Capacity. Browse page per the
+            // filters; project schedule + exports per the project items.
             hideEmptyColumns: true,
             emptyColumnValues: ['-'],
             // ~28,000 multi split systems: render at most this many schedule

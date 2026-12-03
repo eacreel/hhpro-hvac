@@ -2,22 +2,20 @@
    HHpro - Split system capacity tables (HHpro.Capacity)
    ------------------------------------------------------------
    Drives the cooling + heat-pump capacity dropdowns on the Multi
-   Position Split AND Mini Split / Sky Air schedules. A system whose
-   outdoor-unit + indoor-unit pair matches a tab in a capacity
-   workbook gets:
+   Position Split schedule. A system whose outdoor-unit + indoor-unit
+   pair matches a tab in the capacity workbook gets:
 
      - cooling dropdowns: EAT (DB), EAT (WB), Outdoor Ambient
        (Cooling) and - where the table rates more than one - Airflow
        (CFM). Changing any of them looks up the table and fills
-       Total / Sensible / LAT (DB) / LAT (WB). Mini split and Sky Air
-       tables carry ONE rated airflow, so that cell is written as a
-       fixed value instead of a dropdown; and their entering DB/WB
-       come as fixed pairs (Daikin rates them on the wet bulb), so
-       only the WB is a dropdown and the DB cell follows it.
+       Total / Sensible / LAT (DB) / LAT (WB). A table with ONE rated
+       airflow writes that cell as a fixed value instead of a
+       dropdown, and one whose entering DB/WB come as fixed pairs
+       shows only the WB dropdown (the DB cell follows it).
      - heat-pump dropdowns: Outdoor Ambient (DB) and, when the
-       schedule has a heating EDB column and the table varies by it
-       (mini splits / Sky Air), the heating Entering DB. Together
-       they fill the Heat Pump Total Capacity.
+       schedule has a heating EDB column and the table varies by it,
+       the heating Entering DB. Together they fill the Heat Pump
+       Total Capacity.
 
    The dropdowns are constrained to valid combinations only: each
    menu offers just the values that form a valid combo with the
@@ -25,16 +23,17 @@
    picked. (A saved combo that becomes invalid after a table edit is
    shown but flagged - see the .capacity-invalid styling.)
 
-   Data (both built by convert_to_json.py):
+   Data (built by convert_to_json.py):
      DATA/JSON/multi_position_split_capacity.json  - multi position
          splits; heat pump keyed by outdoor ambient only (tables rated
          at 70F coil EAT).
-     DATA/JSON/mini_split_sky_air_capacity.json    - mini splits + Sky
-         Air; cooling values also carry LAT (WB) and kW, heat pump keyed
-         by "outdoor DB|indoor EDB". The FTA Sky Air multi position air
-         handlers live in THIS file but sit on the Multi Position Split
-         tab, so that product loads both files and folds the FTA tables
-         in with their heat pump collapsed to the 70F indoor column.
+
+   Mini splits (and the FTA Sky Air air handlers) no longer use
+   capacity tables (12.03.2026): the "Mini Split & Sky Air Capacity
+   Tables" workbook was built from the engineering manuals' maximum-
+   capacity tables, which aren't schedule ratings. Mini splits now
+   show only the values in MINI SPLIT DATA.xlsx. The two-axis heat
+   pump code below (hpAxes) stays for any future table that needs it.
 
    Schedule columns are resolved by header NAME, not a fixed letter,
    so the feature survives schedule column edits. The leaving-air
@@ -48,9 +47,7 @@
     window.HHpro = window.HHpro || {};
 
     var MPS = 'multi_position_splits';
-    var MINI = 'mini_splits';
     var URL_MPS = 'DATA/JSON/multi_position_split_capacity.json';
-    var URL_MINI = 'DATA/JSON/mini_split_sky_air_capacity.json';
 
     // Indoor heating EDB the classic (ambient-only) heat-pump tables are
     // rated at, and the column a two-axis table collapses to when the
@@ -60,10 +57,9 @@
     // Per product: which files feed it, how its schedule header maps to
     // capacity fields, and whether its heat-pump lookup keeps both axes.
     var PRODUCTS = {};
-    PRODUCTS[MPS]  = { sources: [URL_MPS, URL_MINI], resolve: resolveMpsColumns,  twoAxisHp: false };
-    PRODUCTS[MINI] = { sources: [URL_MINI],          resolve: resolveMiniColumns, twoAxisHp: true  };
+    PRODUCTS[MPS] = { sources: [URL_MPS], resolve: resolveMpsColumns, twoAxisHp: false };
 
-    var PRODUCT_TYPES = { 'MULTI POSITION SPLITS': MPS, 'MINI SPLITS': MINI };
+    var PRODUCT_TYPES = { 'MULTI POSITION SPLITS': MPS };
 
     var fileCache = {};      // url -> Promise<raw json>
     var caches = {};         // productKey -> { matchups }
@@ -269,7 +265,6 @@
             var trails = headerTrails(data);
             var all = Object.keys(trails).map(function (L) { return trails[L].join('|'); }).join('|');
             if (all.indexOf('INDOOR AIR HANDLING UNIT') >= 0) key = MPS;
-            else if (all.indexOf('OUTDOOR UNIT') >= 0) key = MINI;
         }
         data.__capacityProduct = key;
         return key;
@@ -521,35 +516,6 @@
             heatPumpCols: heatPumpCols,
             outdoorModel: find('MODEL', 'OUTDOOR CONDENSING UNIT'),
             airHandler:   find('MODEL', 'INDOOR AIR HANDLING UNIT')
-        };
-    }
-
-    // Mini Split schedule (one indoor unit per row; outdoor columns on
-    // the first row). "EDB" and "TOTAL CAPACITY" each appear under both
-    // COOLING CAPACITY and HEAT PUMP HEATING CAPACITY.
-    function resolveMiniColumns(data) {
-        var f = finders(data);
-        var find = f.find;
-        var hpTotal = find('TOTAL CAPACITY', 'HEAT PUMP HEATING CAPACITY');
-        return {
-            eatDb:        find('EDB', 'COOLING CAPACITY'),
-            eatWb:        find('EWB', 'COOLING CAPACITY'),
-            lat:          find('LDB', 'COOLING CAPACITY'),
-            lwb:          find('LWB', 'COOLING CAPACITY'),
-            coolTotal:    find('TOTAL CAPACITY', 'COOLING CAPACITY'),
-            coolSensible: find('SENSIBLE CAPACITY', 'COOLING CAPACITY'),
-            airflow:      find('CFM'),
-            auxKw:        null,
-            tempRise:     null,
-            hpRise:       find('TEMP RISE', 'HEAT PUMP HEATING CAPACITY'),
-            oaCooling:    find('OA AMBIENT (COOLING)'),
-            hpAmbient:    find('OA AMBIENT (HEATING)'),
-            hpEatDb:      find('EDB', 'HEAT PUMP HEATING CAPACITY'),
-            hpTotalCols:  hpTotal ? [hpTotal] : [],
-            hpHeatingTotalCols: [],
-            heatPumpCols: [],
-            outdoorModel: find('MODEL', 'OUTDOOR UNIT'),
-            airHandler:   find('MODEL', 'INDOOR UNIT')
         };
     }
 
@@ -1104,10 +1070,9 @@
     };
 
     HHpro.CapacityCore.register(MPS, HHpro.Capacity);
-    HHpro.CapacityCore.register(MINI, HHpro.Capacity);
 
     // Warm the caches in the background so the dropdowns are ready by the
-    // time the user opens a split system schedule.
+    // time the user opens a Multi Position Split schedule.
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () { load(); });
     } else {

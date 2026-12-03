@@ -196,16 +196,16 @@
             ],
             columns: [
                 { scope: 'row', derive: function (g) { return s(g.item.indoorTags && g.item.indoorTags[g.rowIndex]); } },
-                { scope: 'row', derive: function (g) { return combine(g.cell('P'), g.cell('Q')); } },
+                { scope: 'row', derive: function (g) { return combine(g.cell('M'), g.cell('N')); } },
                 { scope: 'item', editable: true, fieldKey: 'refresco_ms_serves' },
                 { scope: 'row', derive: function (g) { return g.cell('A'); } },
                 { scope: 'row', editable: true, fieldKey: 'refresco_ms_min_oa_cfm' },
-                { scope: 'row', derive: function (g) { return g.cell('F'); } },
                 { scope: 'row', derive: function (g) { return g.cell('B'); } },
-                { scope: 'row', derive: function (g) { return g.cell('C'); } },
-                { scope: 'row', derive: function (g) { return g.cell('J'); } },
-                { scope: 'row', derive: function (g) { return g.cell('S'); } },
-                { scope: 'item', derive: function (g) { return firstNumber(g.cell('W')); } },
+                { scope: 'row', derive: function (g) { return g.cell('D'); } },
+                { scope: 'row', derive: function (g) { return g.cell('E'); } },
+                { scope: 'row', derive: function (g) { return g.cell('F'); } },
+                { scope: 'row', derive: function (g) { return g.cell('P'); } },
+                { scope: 'item', derive: function (g) { return firstNumber(g.cell('T')); } },
                 // Indoor units fed from the outdoor single-point feed have
                 // no independent service, so BOTH the indoor VOLT/PH and
                 // MCA/MOCP read "-" (the real feed lives in the SINGLE POINT
@@ -213,15 +213,15 @@
                 // source; if a unit were ever independently powered it would
                 // fall back to showing its own voltage.
                 { scope: 'item', derive: function (g) {
-                    return /powered from outdoor/i.test(g.cell('M'))
-                        ? '-' : voltPh(g.cell('X'));
+                    return /powered from outdoor/i.test(g.cell('J'))
+                        ? '-' : voltPh(g.cell('U'));
                 } },
                 { scope: 'item', derive: function () { return '-'; } },
                 { scope: 'item', derive: function (g) { return s(g.item.tag); } },
-                { scope: 'item', derive: function (g) { return combine(g.cell('AA'), g.cell('AB')); } },
-                { scope: 'item', derive: function (g) { return g.cell('V'); } },
-                { scope: 'item', derive: function (g) { return voltPh(g.cell('X')); } },
-                { scope: 'item', derive: function (g) { return slash(g.cell('Y'), g.cell('Z')); } }
+                { scope: 'item', derive: function (g) { return combine(g.cell('X'), g.cell('Y')); } },
+                { scope: 'item', derive: function (g) { return g.cell('S'); } },
+                { scope: 'item', derive: function (g) { return voltPh(g.cell('U')); } },
+                { scope: 'item', derive: function (g) { return slash(g.cell('V'), g.cell('W')); } }
             ],
             notesTitle: '',
             // One bordered note box, text on multiple rows (matches the
@@ -779,7 +779,7 @@
     // scope 'item'. Mini-split indoor units are powered from the outdoor
     // single-point feed, so indoor MCA/MOCP read "NA" and indoor VOLTAGE shows
     // the outdoor feed voltage. EFFICIENCY appends "(SEER2/EER2/HSPF2)" on a
-    // 2nd line because the mini value (col R) carries no inline label (unlike
+    // 2nd line because the mini value (col T) carries no inline label (unlike
     // the MPS "15.2/12.5 (SEER2/EER2)"). TONNAGE = the "SIZE (OUTDOOR UNIT)"
     // filter. Mini splits have no motor HP / aux electric heat, so those are
     // editable "-" placeholders.
@@ -794,28 +794,28 @@
                 // --- Indoor (air handling) unit: per indoor sub-row ---
                 { scope: 'row', editable: true, fieldKey: 'saber_min_idu_tag', derive: function (g) { return s(g.item.indoorTags && g.item.indoorTags[g.rowIndex]); } },
                 { scope: 'row', editable: true, fieldKey: 'saber_min_area', derive: function (g) { return s(g.item.serves); } },
-                { scope: 'row', derive: function (g) { return combine2(g.cell('P'), g.cell('Q')); } },
+                { scope: 'row', derive: function (g) { return combine2(g.cell('M'), g.cell('N')); } },
                 { scope: 'row', derive: function (g) { return g.cell('A'); } },
                 { scope: 'row', editable: true, fieldKey: 'saber_min_esp' },
                 { scope: 'row', editable: true, fieldKey: 'saber_min_motor_hp' },
                 { scope: 'row', editable: true, fieldKey: 'saber_min_oa_cfm' },
+                { scope: 'row', derive: function (g) { return div1000(g.cell('B')); } },
+                { scope: 'row', derive: function (g) { return div1000(g.cell('C')); } },
                 { scope: 'row', derive: function (g) { return div1000(g.cell('F')); } },
-                { scope: 'row', derive: function (g) { return div1000(g.cell('G')); } },
-                { scope: 'row', derive: function (g) { return div1000(g.cell('J')); } },
                 { scope: 'row', editable: true, fieldKey: 'saber_min_aux_kw' },
-                { scope: 'row', derive: function (g) { return voltPh(g.cell('X')); } },
+                { scope: 'row', derive: function (g) { return voltPh(g.cell('U')); } },
                 { scope: 'row', derive: function () { return 'NA'; } },
                 { scope: 'row', derive: function () { return 'NA'; } },
                 // --- Condensing unit: shared across the indoor rows ---
                 { scope: 'item', editable: true, fieldKey: 'saber_min_odu_tag', derive: function (g) { return s(g.item.tag); } },
-                { scope: 'item', derive: function (g) { return combine2(g.cell('AA'), g.cell('AB')); } },
+                { scope: 'item', derive: function (g) { return combine2(g.cell('X'), g.cell('Y')); } },
                 { scope: 'item', derive: function (g) { return g.filter('SIZE (OUTDOOR UNIT)'); } },
-                { scope: 'item', derive: function (g) { var r = g.cell('W'); return r ? r + '\n(SEER2/EER2/HSPF2)' : r; } },
-                { scope: 'item', derive: function (g) { return voltPh(g.cell('X')); } },
-                { scope: 'item', derive: function (g) { return g.cell('Y'); } },
-                { scope: 'item', derive: function (g) { return g.cell('Z'); } },
+                { scope: 'item', derive: function (g) { var r = g.cell('T'); return r ? r + '\n(SEER2/EER2/HSPF2)' : r; } },
+                { scope: 'item', derive: function (g) { return voltPh(g.cell('U')); } },
+                { scope: 'item', derive: function (g) { return g.cell('V'); } },
+                { scope: 'item', derive: function (g) { return g.cell('W'); } },
                 // --- Weight (indoor / outdoor, per row) + notes ---
-                { scope: 'row', derive: function (g) { return s(g.cell('K')) + '/' + s(g.cellAt('V', 0)); } },
+                { scope: 'row', derive: function (g) { return s(g.cell('H')) + '/' + s(g.cellAt('S', 0)); } },
                 { scope: 'item', derive: function () { return '1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14'; } }
             ],
             notesTitle: 'NOTES:',
@@ -961,29 +961,29 @@
                 // Indoor units are powered from the outdoor single-point
                 // feed, so fan-motor volts/phase mirror the outdoor service
                 // (which multi-zone selections only store on sub-row 0).
-                { scope: 'row', derive: function (g) { return voltOnly(g.cellAt('X', 0)); } },
-                { scope: 'row', derive: function (g) { return phaseOnly(g.cellAt('X', 0)); } },
-                { scope: 'row', derive: function (g) { return slash(g.cell('B'), g.cell('C')); } },
-                { scope: 'row', derive: function (g) { return g.cell('F'); } },
+                { scope: 'row', derive: function (g) { return voltOnly(g.cellAt('U', 0)); } },
+                { scope: 'row', derive: function (g) { return phaseOnly(g.cellAt('U', 0)); } },
+                { scope: 'row', derive: function (g) { return slash(g.cell('D'), g.cell('E')); } },
+                { scope: 'row', derive: function (g) { return g.cell('B'); } },
+                { scope: 'row', derive: function (g) { return g.cell('C'); } },
+                { scope: 'item', derive: function (g) { return firstNumber(g.cell('T')); } },
                 { scope: 'row', derive: function (g) { return g.cell('G'); } },
-                { scope: 'item', derive: function (g) { return firstNumber(g.cell('W')); } },
-                { scope: 'row', derive: function (g) { return g.cell('H'); } },
-                { scope: 'row', derive: function (g) { return g.cell('J'); } },
+                { scope: 'row', derive: function (g) { return g.cell('F'); } },
                 // Heating COP: no data source yet
                 { scope: 'item', derive: function () { return '-'; } },
                 // --- Outdoor unit ---
                 { scope: 'item', editable: true, fieldKey: 'mswg_min_odu_tag', derive: function (g) { return s(g.item.tag); } },
-                { scope: 'item', derive: function (g) { return g.cell('V'); } },
+                { scope: 'item', derive: function (g) { return g.cell('S'); } },
                 // Outdoor fan No. / FLA(ea): no data source yet
                 { scope: 'item', derive: function () { return '-'; } },
                 { scope: 'item', derive: function () { return '-'; } },
-                { scope: 'item', derive: function (g) { return g.cell('Y'); } },
-                { scope: 'item', derive: function (g) { return g.cell('Z'); } },
-                { scope: 'item', derive: function (g) { return voltOnly(g.cell('X')); } },
-                { scope: 'item', derive: function (g) { return phaseOnly(g.cell('X')); } },
+                { scope: 'item', derive: function (g) { return g.cell('V'); } },
+                { scope: 'item', derive: function (g) { return g.cell('W'); } },
+                { scope: 'item', derive: function (g) { return voltOnly(g.cell('U')); } },
+                { scope: 'item', derive: function (g) { return phaseOnly(g.cell('U')); } },
                 // --- Model columns + remarks ---
-                { scope: 'row', derive: function (g) { return g.cell('Q'); } },
-                { scope: 'item', derive: function (g) { return g.cell('AB'); } },
+                { scope: 'row', derive: function (g) { return g.cell('N'); } },
+                { scope: 'item', derive: function (g) { return g.cell('Y'); } },
                 { scope: 'item', derive: function () { return '1-9'; } }
             ],
             notesTitle: '',
@@ -1568,14 +1568,14 @@
     // Outdoor cooling capacity: the outdoor unit's available capacity on
     // multi-zone systems, else the (single) indoor head's capacity.
     function miniSystemCooling(g) {
-        var avail = g.cellAt('T', 0);
+        var avail = g.cellAt('Q', 0);
         if (isPositiveNum(avail)) return avail;
         var total = 0;
         for (var i = 0; i < g.numRows; i++) {
-            var n = Number(g.cellAt('F', i));
+            var n = Number(g.cellAt('B', i));
             if (isFinite(n)) total += n;
         }
-        return total ? String(total) : g.cellAt('F', 0);
+        return total ? String(total) : g.cellAt('B', 0);
     }
 
     function crenshawMiniSplitPrivate() {
@@ -1587,22 +1587,22 @@
             header: labels.map(function (label, c) { return { r: 0, c: c, label: label }; }),
             columns: [
                 { scope: 'row', derive: function (g) { return s(g.item.indoorTags && g.item.indoorTags[g.rowIndex]); } },
-                { scope: 'row', derive: function (g) { return g.cell('P'); } },
-                { scope: 'row', derive: function (g) { return g.cell('Q'); } },
+                { scope: 'row', derive: function (g) { return g.cell('M'); } },
+                { scope: 'row', derive: function (g) { return g.cell('N'); } },
                 { scope: 'row', derive: function (g) { return miniIsHp(g) ? 'HEAT PUMP' : 'COOLING ONLY'; } },
                 { scope: 'row', editable: true, fieldKey: 'crenshaw_min_service', derive: function (g) { return s(g.item.serves); } },
                 { scope: 'row', derive: function () { return '-'; } },
                 { scope: 'row', derive: function () { return '-'; } },
                 { scope: 'row', derive: function () { return '-'; } },
-                { scope: 'row', derive: function (g) { var w = g.cell('K'); return w ? w + ' LBS' : ''; } },
+                { scope: 'row', derive: function (g) { var w = g.cell('H'); return w ? w + ' LBS' : ''; } },
                 { scope: 'item', derive: function (g) { return s(g.item.tag); } },
-                { scope: 'item', derive: function (g) { return g.cellAt('AB', 0); } },
-                { scope: 'item', derive: miniSystemCooling },
-                { scope: 'item', derive: function (g) { return firstNumber(g.cellAt('W', 0)); } },
                 { scope: 'item', derive: function (g) { return g.cellAt('Y', 0); } },
-                { scope: 'item', derive: function (g) { return g.cellAt('Z', 0); } },
-                { scope: 'item', derive: function (g) { return voltLow(g.cellAt('X', 0)); } },
-                { scope: 'item', derive: function (g) { var w = g.cellAt('V', 0); return w ? w + ' LBS' : ''; } },
+                { scope: 'item', derive: miniSystemCooling },
+                { scope: 'item', derive: function (g) { return firstNumber(g.cellAt('T', 0)); } },
+                { scope: 'item', derive: function (g) { return g.cellAt('V', 0); } },
+                { scope: 'item', derive: function (g) { return g.cellAt('W', 0); } },
+                { scope: 'item', derive: function (g) { return voltLow(g.cellAt('U', 0)); } },
+                { scope: 'item', derive: function (g) { var w = g.cellAt('S', 0); return w ? w + ' LBS' : ''; } },
                 { scope: 'item', editable: true, fieldKey: 'crenshaw_min_remarks' }
             ],
             notesTitle: '',
@@ -1655,30 +1655,30 @@
                 { scope: 'row', derive: function (g) { return s(g.item.indoorTags && g.item.indoorTags[g.rowIndex]); } },
                 { scope: 'row', editable: true, fieldKey: 'crenshaw_min_mil_serves', derive: function (g) { return s(g.item.serves); } },
                 { scope: 'row', derive: function (g) { return miniIsHp(g) ? 'HP' : 'AC'; } },
-                { scope: 'row', derive: function (g) { return s(g.cell('L')).toUpperCase(); } },
+                { scope: 'row', derive: function (g) { return s(g.cell('I')).toUpperCase(); } },
                 { scope: 'row', derive: function (g) { return g.cell('A'); } },
-                { scope: 'row', derive: function (g) { return mbhNum(g.cell('F')); } },
-                { scope: 'row', derive: function (g) { return mbhNum(g.cell('G')); } },
+                { scope: 'row', derive: function (g) { return mbhNum(g.cell('B')); } },
+                { scope: 'row', derive: function (g) { return mbhNum(g.cell('C')); } },
                 // Sensible heat ratio, worked out from the two capacities.
                 { scope: 'row', derive: function (g) {
-                    var t = Number(g.cell('F')), sn = Number(g.cell('G'));
+                    var t = Number(g.cell('B')), sn = Number(g.cell('C'));
                     return (t > 0 && sn > 0) ? (sn / t).toFixed(2) : '-';
                 } },
                 // 17°F heating capacity: no data source - typed per unit.
                 { scope: 'row', editable: true, fieldKey: 'crenshaw_min_mil_heat17',
                   derive: function (g) { return miniIsHp(g) ? '' : '-'; } },
-                { scope: 'row', derive: function (g) { return isPositiveNum(g.cell('J')) ? mbhNum(g.cell('J')) : '-'; } },
-                { scope: 'row', derive: function (g) { return g.cell('K'); } },
+                { scope: 'row', derive: function (g) { return isPositiveNum(g.cell('F')) ? mbhNum(g.cell('F')) : '-'; } },
+                { scope: 'row', derive: function (g) { return g.cell('H'); } },
                 { scope: 'item', derive: function (g) { return s(g.item.tag); } },
                 { scope: 'item', derive: function (g) { return g.filter('SIZE (OUTDOOR UNIT)'); } },
-                { scope: 'item', derive: function (g) { return cleanNum(s(g.cellAt('W', 0)).split('/')[0]) || '-'; } },
-                { scope: 'item', derive: function (g) { return cleanNum(s(g.cellAt('W', 0)).split('/')[1]) || '-'; } },
-                { scope: 'item', derive: function (g) { return voltLow(g.cellAt('X', 0)); } },
-                { scope: 'item', derive: function (g) { return g.cellAt('Y', 0); } },
-                { scope: 'item', derive: function (g) { return g.cellAt('Z', 0); } },
+                { scope: 'item', derive: function (g) { return cleanNum(s(g.cellAt('T', 0)).split('/')[0]) || '-'; } },
+                { scope: 'item', derive: function (g) { return cleanNum(s(g.cellAt('T', 0)).split('/')[1]) || '-'; } },
+                { scope: 'item', derive: function (g) { return voltLow(g.cellAt('U', 0)); } },
                 { scope: 'item', derive: function (g) { return g.cellAt('V', 0); } },
+                { scope: 'item', derive: function (g) { return g.cellAt('W', 0); } },
+                { scope: 'item', derive: function (g) { return g.cellAt('S', 0); } },
                 // "66' Vertical / 99' Total" -> 66 (the firm's sheet lists the vertical limit)
-                { scope: 'item', derive: function (g) { return cleanNum(g.cellAt('AD', 0)) || '-'; } },
+                { scope: 'item', derive: function (g) { return cleanNum(g.cellAt('AA', 0)) || '-'; } },
                 { scope: 'item', editable: true, fieldKey: 'crenshaw_min_mil_remarks' }
             ],
             notesTitle: 'REMARKS',

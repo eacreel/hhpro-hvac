@@ -889,13 +889,13 @@
     // Adding a new product here is the only change needed when its
     // refrigerant data lands in JSON.
     var MODEL_COLS_BY_PRODUCT = {
-        // Letters follow the Sept 2026 column inserts (mini splits: LDB /
-        // LWB at D:E, heat pump TEMP RISE at I; multi position: LAT (WB)
-        // at I, heat pump TEMP RISE at M; gas splits: TEMP RISE at K) and
-        // the Nov 2026 mini split AVAILABLE CAPACITY columns at T:U.
+        // Letters follow the Sept 2026 column inserts (multi position:
+        // LAT (WB) at I, heat pump TEMP RISE at M; gas splits: TEMP RISE
+        // at K) and the 12.03.2026 mini split rework (LDB / LWB / heat
+        // pump TEMP RISE removed: indoor make/model M:N, outdoor X:Y).
         'mini_splits': {
-            indoor:  { make: 'P', model: 'Q' },
-            outdoor: { make: 'AA', model: 'AB' }
+            indoor:  { make: 'M', model: 'N' },
+            outdoor: { make: 'X', model: 'Y' }
         },
         'multi_position_splits': {
             indoor:  { make: 'A', model: 'B' },
