@@ -3845,6 +3845,296 @@
           }
         }
       ]
+    },
+    {
+      "id": "ms_RXT09AVJU9_FTXV09AVJU9",
+      "rows": [
+        {
+          "scheduleData": {
+            "A": "381/272/230/166",
+            "B": 9000,
+            "C": 8250,
+            "D": 80,
+            "E": 67,
+            "F": 10900,
+            "G": 70,
+            "H": 19,
+            "I": "Wall Mounted",
+            "J": "Indoor Powered From Outdoor Unit",
+            "M": "DAIKIN",
+            "N": "FTXV09AVJU9",
+            "O": 95,
+            "P": 47,
+            "Q": "-",
+            "R": "-",
+            "S": 63,
+            "T": "21.0 / 12.2 / 10.2",
+            "U": "208/60/1",
+            "V": 11.6,
+            "W": 15,
+            "X": "DAIKIN",
+            "Y": "RXT09AVJU9",
+            "Z": "R32",
+            "AA": "49' Vertical / 66' Total"
+          },
+          "filterData": {
+            "SIZE (OUTDOOR UNIT)": 0.75,
+            "COOLING ONLY OR HEAT PUMP": "HEAT PUMP",
+            "ELECTRICAL": "208/60/1 (SINGLE POINT POWER)",
+            "NUMBER OF INDOOR UNITS": 1,
+            "SIZE (INDOOR UNIT #1)": 0.75,
+            "SIZE (INDOOR UNIT #2)": "-",
+            "SIZE (INDOOR UNIT #3)": "-",
+            "SIZE (INDOOR UNIT #4)": "-",
+            "SIZE (INDOOR UNIT #5)": "-",
+            "TYPE (INDOOR UNIT #1)": "Wall Mounted (Aurora)",
+            "TYPE (INDOOR UNIT #2)": "-",
+            "TYPE (INDOOR UNIT #3)": "-",
+            "TYPE (INDOOR UNIT #4)": "-",
+            "TYPE (INDOOR UNIT #5)": "-"
+          },
+          "documentationData": {
+            "SUBMITTAL (SYSTEM)": "FTXV09AVJU9-RXT09AVJU9",
+            "ENGINEERING MANUAL (SYSTEM)": "ENGINEERING MANUAL - AURORA WALL MOUNTED"
+          },
+          "refrigerantData": {},
+          "scheduleCellSpans": {
+            "J": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ms_RXT12AVJU9_FTXV12AVJU9",
+      "rows": [
+        {
+          "scheduleData": {
+            "A": "392/293/226/166",
+            "B": 10600,
+            "C": 9800,
+            "D": 80,
+            "E": 67,
+            "F": 13500,
+            "G": 70,
+            "H": 19,
+            "I": "Wall Mounted",
+            "J": "Indoor Powered From Outdoor Unit",
+            "M": "DAIKIN",
+            "N": "FTXV12AVJU9",
+            "O": 95,
+            "P": 47,
+            "Q": "-",
+            "R": "-",
+            "S": 72,
+            "T": "20.0 / 12.0 / 10.2",
+            "U": "208/60/1",
+            "V": 14.6,
+            "W": 15,
+            "X": "DAIKIN",
+            "Y": "RXT12AVJU9",
+            "Z": "R32",
+            "AA": "49' Vertical / 66' Total"
+          },
+          "filterData": {
+            "SIZE (OUTDOOR UNIT)": 1,
+            "COOLING ONLY OR HEAT PUMP": "HEAT PUMP",
+            "ELECTRICAL": "208/60/1 (SINGLE POINT POWER)",
+            "NUMBER OF INDOOR UNITS": 1,
+            "SIZE (INDOOR UNIT #1)": 1,
+            "SIZE (INDOOR UNIT #2)": "-",
+            "SIZE (INDOOR UNIT #3)": "-",
+            "SIZE (INDOOR UNIT #4)": "-",
+            "SIZE (INDOOR UNIT #5)": "-",
+            "TYPE (INDOOR UNIT #1)": "Wall Mounted (Aurora)",
+            "TYPE (INDOOR UNIT #2)": "-",
+            "TYPE (INDOOR UNIT #3)": "-",
+            "TYPE (INDOOR UNIT #4)": "-",
+            "TYPE (INDOOR UNIT #5)": "-"
+          },
+          "documentationData": {
+            "SUBMITTAL (SYSTEM)": "FTXV12AVJU9-RXT12AVJU9",
+            "ENGINEERING MANUAL (SYSTEM)": "ENGINEERING MANUAL - AURORA WALL MOUNTED"
+          },
+          "refrigerantData": {},
+          "scheduleCellSpans": {
+            "J": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ms_RXT15AVJU9_FTXV15AVJU9",
+      "rows": [
+        {
+          "scheduleData": {
+            "A": "540/470/381/339",
+            "B": 15000,
+            "C": 12600,
+            "D": 80,
+            "E": 67,
+            "F": 18300,
+            "G": 70,
+            "H": 27,
+            "I": "Wall Mounted",
+            "J": "Indoor Powered From Outdoor Unit",
+            "M": "DAIKIN",
+            "N": "FTXV15AVJU9",
+            "O": 95,
+            "P": 47,
+            "Q": "-",
+            "R": "-",
+            "S": 113,
+            "T": "21.0 / 12.2 / 10.5",
+            "U": "208/60/1",
+            "V": 16,
+            "W": 20,
+            "X": "DAIKIN",
+            "Y": "RXT15AVJU9",
+            "Z": "R32",
+            "AA": "66' Vertical / 99' Total"
+          },
+          "filterData": {
+            "SIZE (OUTDOOR UNIT)": 1.25,
+            "COOLING ONLY OR HEAT PUMP": "HEAT PUMP",
+            "ELECTRICAL": "208/60/1 (SINGLE POINT POWER)",
+            "NUMBER OF INDOOR UNITS": 1,
+            "SIZE (INDOOR UNIT #1)": 1.25,
+            "SIZE (INDOOR UNIT #2)": "-",
+            "SIZE (INDOOR UNIT #3)": "-",
+            "SIZE (INDOOR UNIT #4)": "-",
+            "SIZE (INDOOR UNIT #5)": "-",
+            "TYPE (INDOOR UNIT #1)": "Wall Mounted (Aurora)",
+            "TYPE (INDOOR UNIT #2)": "-",
+            "TYPE (INDOOR UNIT #3)": "-",
+            "TYPE (INDOOR UNIT #4)": "-",
+            "TYPE (INDOOR UNIT #5)": "-"
+          },
+          "documentationData": {
+            "SUBMITTAL (SYSTEM)": "FTXV15AVJU9-RXT15AVJU9",
+            "ENGINEERING MANUAL (SYSTEM)": "ENGINEERING MANUAL - AURORA WALL MOUNTED"
+          },
+          "refrigerantData": {},
+          "scheduleCellSpans": {
+            "J": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ms_RXT18AVJU9_FTXV18AVJU9",
+      "rows": [
+        {
+          "scheduleData": {
+            "A": "565/463/378/335",
+            "B": 18000,
+            "C": 14280,
+            "D": 80,
+            "E": 67,
+            "F": 21600,
+            "G": 70,
+            "H": 27,
+            "I": "Wall Mounted",
+            "J": "Indoor Powered From Outdoor Unit",
+            "M": "DAIKIN",
+            "N": "FTXV18AVJU9",
+            "O": 95,
+            "P": 47,
+            "Q": "-",
+            "R": "-",
+            "S": 127,
+            "T": "21.0 / 12.0 / 9.6",
+            "U": "208/60/1",
+            "V": 21.4,
+            "W": 25,
+            "X": "DAIKIN",
+            "Y": "RXT18AVJU9",
+            "Z": "R32",
+            "AA": "66' Vertical / 99' Total"
+          },
+          "filterData": {
+            "SIZE (OUTDOOR UNIT)": 1.5,
+            "COOLING ONLY OR HEAT PUMP": "HEAT PUMP",
+            "ELECTRICAL": "208/60/1 (SINGLE POINT POWER)",
+            "NUMBER OF INDOOR UNITS": 1,
+            "SIZE (INDOOR UNIT #1)": 1.5,
+            "SIZE (INDOOR UNIT #2)": "-",
+            "SIZE (INDOOR UNIT #3)": "-",
+            "SIZE (INDOOR UNIT #4)": "-",
+            "SIZE (INDOOR UNIT #5)": "-",
+            "TYPE (INDOOR UNIT #1)": "Wall Mounted (Aurora)",
+            "TYPE (INDOOR UNIT #2)": "-",
+            "TYPE (INDOOR UNIT #3)": "-",
+            "TYPE (INDOOR UNIT #4)": "-",
+            "TYPE (INDOOR UNIT #5)": "-"
+          },
+          "documentationData": {
+            "SUBMITTAL (SYSTEM)": "FTXV18AVJU9-RXT18AVJU9",
+            "ENGINEERING MANUAL (SYSTEM)": "ENGINEERING MANUAL - AURORA WALL MOUNTED"
+          },
+          "refrigerantData": {},
+          "scheduleCellSpans": {
+            "J": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ms_RXT24AVJU9_FTXV24AVJU9",
+      "rows": [
+        {
+          "scheduleData": {
+            "A": "629/501/378/335",
+            "B": 22400,
+            "C": 16620,
+            "D": 80,
+            "E": 67,
+            "F": 24000,
+            "G": 70,
+            "H": 27,
+            "I": "Wall Mounted",
+            "J": "Indoor Powered From Outdoor Unit",
+            "M": "DAIKIN",
+            "N": "FTXV24AVJU9",
+            "O": 95,
+            "P": 47,
+            "Q": "-",
+            "R": "-",
+            "S": 127,
+            "T": "21.0 / 12.0 / 9.5",
+            "U": "208/60/1",
+            "V": 21.6,
+            "W": 25,
+            "X": "DAIKIN",
+            "Y": "RXT24AVJU9",
+            "Z": "R32",
+            "AA": "66' Vertical / 99' Total"
+          },
+          "filterData": {
+            "SIZE (OUTDOOR UNIT)": 2,
+            "COOLING ONLY OR HEAT PUMP": "HEAT PUMP",
+            "ELECTRICAL": "208/60/1 (SINGLE POINT POWER)",
+            "NUMBER OF INDOOR UNITS": 1,
+            "SIZE (INDOOR UNIT #1)": 2,
+            "SIZE (INDOOR UNIT #2)": "-",
+            "SIZE (INDOOR UNIT #3)": "-",
+            "SIZE (INDOOR UNIT #4)": "-",
+            "SIZE (INDOOR UNIT #5)": "-",
+            "TYPE (INDOOR UNIT #1)": "Wall Mounted (Aurora)",
+            "TYPE (INDOOR UNIT #2)": "-",
+            "TYPE (INDOOR UNIT #3)": "-",
+            "TYPE (INDOOR UNIT #4)": "-",
+            "TYPE (INDOOR UNIT #5)": "-"
+          },
+          "documentationData": {
+            "SUBMITTAL (SYSTEM)": "FTXV24AVJU9-RXT24AVJU9",
+            "ENGINEERING MANUAL (SYSTEM)": "ENGINEERING MANUAL - AURORA WALL MOUNTED"
+          },
+          "refrigerantData": {},
+          "scheduleCellSpans": {
+            "J": 3
+          }
+        }
+      ]
     }
   ],
   "scheduleNotes": {
@@ -43654,10 +43944,10 @@
   },
   "_meta": {
     "sourceFile": "MINI SPLIT DATA.xlsx",
-    "generatedAt": "2026-12-03T15:02:02",
-    "singleRowCount": 45,
+    "generatedAt": "2026-12-10T16:47:44",
+    "singleRowCount": 50,
     "multiRowCount": 117034,
-    "selectionCount": 28135,
+    "selectionCount": 28140,
     "multiSystemCount": 28090,
     "distinctMultiRows": 229
   }
