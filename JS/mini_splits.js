@@ -454,6 +454,11 @@
         sub.className = 'ms-wg-intro';
         sub.textContent = 'Click a series name to show only that series. Click it again to show every wall mounted series.';
         head.appendChild(sub);
+        // While folded with a series picked: which one ("Showing Aurora").
+        var picked = document.createElement('p');
+        picked.className = 'ms-wg-picked';
+        picked.hidden = true;
+        head.appendChild(picked);
         // Hide / show the table (it pushes the schedule down); the choice
         // holds for the browser session.
         var toggle = document.createElement('button');
@@ -573,13 +578,26 @@
             panel.classList.toggle('is-collapsed', collapsed);
             toggle.textContent = collapsed ? 'Show comparison' : 'Hide comparison';
             toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            picked.hidden = !collapsed || !picked.textContent;
         }
         syncCollapsed();
 
+        // The table is the series picker: it folds away once a series is
+        // picked (the schedule moves up to it) and opens again when the
+        // pick is cleared back to every wall series. "Show comparison"
+        // still opens it by hand in between.
+        var lastSeries;
         function sync() {
             var show = isWallSelected(product, api);
             var current = show ? currentWallSeries(product, api) : null;
             panel.hidden = !show;
+            if (show && current !== lastSeries) {
+                setGuideCollapsed(!!current);
+                syncCollapsed();
+            }
+            lastSeries = show ? current : undefined;
+            picked.hidden = !current || !isGuideCollapsed();
+            picked.textContent = current ? 'Showing ' + current.name : '';
             rows.forEach(function (r) {
                 var active = r.series === current;
                 r.tr.classList.toggle('is-active', active);

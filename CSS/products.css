@@ -1008,6 +1008,18 @@
     display: none;
 }
 
+/* Folded after a series pick: names the series being shown. */
+.ms-wg-picked {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-primary-light);
+}
+
+.ms-wg-picked[hidden] {
+    display: none;
+}
+
 /* Accent-coloured so it's easy to spot: the table is tall and this is how
    people get the schedule back up the page. The chevron points up while
    the table is open (collapse) and down while it's hidden (expand). */
