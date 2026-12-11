@@ -119,15 +119,15 @@
             // Photos are the indoor-unit shots from the submittal PDFs,
             // flood-filled onto black like the Price "(Black)" renders.
             typeGallery: [
-                { type: 'Wall Mounted (Oterra HP)',   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg' },
-                { type: 'Wall Mounted (Oterra AC)',   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg' },
-                { type: 'Wall Mounted (Aurora)',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Aurora).jpg' },
-                { type: 'Wall Mounted (Atmosphera)',  picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Atmosphera).jpg' },
-                { type: 'Wall Mounted (Oterra 115V)', picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra 115V).jpg' },
-                { type: 'Wall Mounted (Polara)',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Polara).jpg' },
-                { type: 'Wall Mounted (Entra)',       picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Entra).jpg' },
+                { type: 'Wall Mounted (Oterra HP)',   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg?v=20261211b' },
+                { type: 'Wall Mounted (Oterra AC)',   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg?v=20261211b' },
+                { type: 'Wall Mounted (Aurora)',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Aurora).jpg?v=20261211b' },
+                { type: 'Wall Mounted (Atmosphera)',  picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Atmosphera).jpg?v=20261211b' },
+                { type: 'Wall Mounted (Oterra 115V)', picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra 115V).jpg?v=20261211b' },
+                { type: 'Wall Mounted (Polara)',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Polara).jpg?v=20261211b' },
+                { type: 'Wall Mounted (Entra)',       picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Entra).jpg?v=20261211b' },
                 { type: 'Wall Mounted', label: 'Wall Mounted (Sky Air)',
-                                                      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Sky Air).jpg' },
+                                                      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Sky Air).jpg?v=20261211b' },
                 { type: 'Cassette',                   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Cassette.jpg' },
                 { type: 'Ducted Concealed',           picture: 'DATA/PICTURES/MINI SPLIT TYPES/Ducted Concealed.jpg' },
                 { type: 'Floor Mounted - Black', label: 'Floor Mounted (Black)',
@@ -153,8 +153,7 @@
                     heating: ['5 to 65°F WB'],
                     width: '30-5/8" (¾-1 T), 39-3/8" (1½-2 T)',
                     notes: ['Heat pump or cooling only',
-                            'Built-in Wi-Fi',
-                            'Warranty: 12 yr registered residential / 5 yr commercial']
+                            'Built-in Wi-Fi']
                 },
                 {
                     name: 'Aurora',
@@ -165,8 +164,7 @@
                     heating: ['-13 to 60°F WB', '100% heating capacity at 5°F (Daikin)'],
                     width: '30-5/16" (¾-1 T), 39" (1¼-2 T)',
                     notes: ['Heat pump only',
-                            'Built-in Wi-Fi',
-                            'Warranty: 12 yr registered residential / 5 yr commercial']
+                            'Built-in Wi-Fi']
                 },
                 {
                     name: 'Atmosphera',
@@ -178,8 +176,7 @@
                     width: '36-1/4" (¾-1 T), 43-5/16" (1½-2 T) - wider than Oterra',
                     notes: ['Heat pump only',
                             'Intelligent Eye occupancy sensor, 3-D / Coanda airflow, Hybrid Cooling (dehumidifies at low load), quiet outdoor mode, weekly timer',
-                            'Built-in Wi-Fi',
-                            'Warranty: 12 yr limited parts & compressor']
+                            'Built-in Wi-Fi']
                 },
                 {
                     name: 'Oterra 115V',
@@ -191,7 +188,7 @@
                     notes: ['Heat pump only, ¾-1 T',
                             'Flareless line set joints',
                             'Wi-Fi is an optional adaptor',
-                            'Warranty: 12 yr']
+                            'Not compatible with a BAS interface']
                 },
                 {
                     name: 'Polara',
@@ -214,7 +211,7 @@
                     width: '30-5/8" (¾-1 T), 39-3/8" (1½-2 T)',
                     notes: ['Heat pump only',
                             'Wi-Fi and titanium apatite filter are options',
-                            'Warranty: 10 yr registered residential / 5 yr commercial']
+                            'Not compatible with a BAS interface']
                 },
                 {
                     name: 'Sky Air',
@@ -225,8 +222,7 @@
                     width: '44-1/8"',
                     notes: ['Heat pump only, 1½-2 T',
                             'Dual point power (indoor and outdoor units powered separately)',
-                            'Wired controller, built-in refrigerant leak sensor',
-                            'Warranty: 10 yr limited parts & compressor']
+                            'Wired controller, built-in refrigerant leak sensor']
                 }
             ]
         },

@@ -857,6 +857,20 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    /* Narrow cards: long series names like "(Atmosphera)" need nearly
+       the full width, and must wrap rather than clip if they still don't fit. */
+    padding: 0 2px;
+    letter-spacing: -0.3px;
+    overflow-wrap: anywhere;
+}
+
+/* Mini-split cards squeezed below ~70px (12 cards on a ~1200px window). */
+@container (max-width: 70px) {
+    .model-gallery-compact .model-card-label {
+        font-size: 9px;
+        letter-spacing: -0.3px;
+        padding: 0 1px;
+    }
 }
 
 /* Mini & multi split intro: the system type switch (1:1 Mini Splits /
@@ -994,21 +1008,43 @@
     display: none;
 }
 
+/* Accent-coloured so it's easy to spot: the table is tall and this is how
+   people get the schedule back up the page. The chevron points up while
+   the table is open (collapse) and down while it's hidden (expand). */
 .ms-wg-toggle {
     margin-left: auto;
-    background: none;
-    border: 1px solid var(--color-border);
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    background-color: var(--color-primary);
+    border: 1px solid var(--color-primary-light);
     border-radius: var(--radius-sm);
-    padding: 2px var(--space-sm);
+    padding: 6px var(--space-md);
     font: inherit;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: #fff;
     cursor: pointer;
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ms-wg-toggle::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.ms-wg-toggle[aria-expanded="false"]::after {
+    transform: translateY(-2px) rotate(45deg);
 }
 
 .ms-wg-toggle:hover {
-    color: var(--color-text);
-    border-color: var(--color-primary-light);
+    background-color: var(--color-primary-hover);
+    box-shadow: 0 0 0 1px var(--color-primary-light);
 }
 
 .ms-wg-intro,
