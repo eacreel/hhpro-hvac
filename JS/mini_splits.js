@@ -20,11 +20,17 @@
      filter bar, photo cards or schedule until one is picked.
    - Multi Splits: dropdown filters only. 1:1 Mini Splits: the
      photo cards (TYPE (INDOOR UNIT #1), 1:1 indoor unit types,
-     one card per wall mounted series) plus the dropdowns.
-   - While a wall mounted card is selected, the wall mounted series
-     guide (data.js wallSeriesGuide) shows under the cards: sizes,
+     one Wall Mounted card for every wall series) plus the dropdowns.
+   - prepareData also adds INDOOR UNIT STYLE ("Wall Mounted" for
+     every wall series, else the type) and WALL MOUNTED SERIES (the
+     wallSeriesGuide row name: Oterra covers Oterra HP and AC). Both
+     are gallery-only. The Wall Mounted card sets INDOOR UNIT STYLE.
+   - While Wall Mounted is selected, the wall mounted series guide
+     (data.js wallSeriesGuide) shows under the cards: sizes,
      efficiency and line sets from the data, operating ranges and
-     other differences from the manuals, a button per series.
+     other differences from the manuals. Its series names are the
+     series picker (WALL MOUNTED SERIES); clicking the selected one
+     goes back to every wall series.
 
    Mini splits DO customize which filters are visible:
    - By default, all "(INDOOR UNIT #n)" filters are hidden.
@@ -53,6 +59,11 @@
     var SYSTEM_FILTER = 'SYSTEM TYPE';
     var SINGLE = '1:1 Mini Splits';
     var MULTI = 'Multi Splits';
+    // Site-made wall mounted filters (data.js galleryOnlyFilters).
+    var STYLE_FILTER = 'INDOOR UNIT STYLE';
+    var SERIES_FILTER = 'WALL MOUNTED SERIES';
+    var WALL = 'Wall Mounted';
+
     var SYSTEM_BUTTONS = [
         { value: SINGLE, sub: 'One indoor unit' },
         { value: MULTI,  sub: '2 to 5 indoor units' }
@@ -63,14 +74,24 @@
         // goes last so the cart label still leads with SIZE (OUTDOOR UNIT).
         prepareData: function (data) {
             var cols = data.filterColumns || (data.filterColumns = []);
-            if (!cols.some(function (fc) { return fc.name === SYSTEM_FILTER; })) {
-                cols.push({ name: SYSTEM_FILTER, col: null });
-            }
+            [SYSTEM_FILTER, STYLE_FILTER, SERIES_FILTER].forEach(function (name) {
+                if (!cols.some(function (fc) { return fc.name === name; })) {
+                    cols.push({ name: name, col: null });
+                }
+            });
+            var seriesOf = wallSeriesByType(HHpro.Data.getProduct('mini_splits'));
             (data.selections || []).forEach(function (sel) {
                 var row0 = sel.rows && sel.rows[0];
                 if (!row0) return;
-                if (!row0.filterData) row0.filterData = {};
-                row0.filterData[SYSTEM_FILTER] = sel.rows.length > 1 ? MULTI : SINGLE;
+                var fd = row0.filterData || (row0.filterData = {});
+                fd[SYSTEM_FILTER] = sel.rows.length > 1 ? MULTI : SINGLE;
+                // Style / series: 1:1 systems only (the gallery is 1:1 only).
+                if (sel.rows.length > 1) return;
+                var type = fd[TYPE_1_FILTER];
+                if (type === null || type === undefined || type === '' || type === '-') return;
+                var series = seriesOf[String(type)];
+                fd[STYLE_FILTER] = series ? WALL : String(type);
+                if (series) fd[SERIES_FILTER] = series.name;
             });
         },
 
@@ -179,13 +200,16 @@
             gallery.className = 'model-gallery model-gallery-compact';
 
             cards.forEach(function (cardDef) {
-                var type = String(cardDef.type);
+                var wallCard = !!cardDef.wallSeries;
+                var type = wallCard ? null : String(cardDef.type);
                 var caption = String(cardDef.label || type);
 
                 var card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'model-card';
-                card.title = 'Show only 1:1 mini splits with a ' + caption + ' indoor unit';
+                card.title = wallCard
+                    ? 'Show 1:1 wall mounted mini splits (every series) and compare the series'
+                    : 'Show only 1:1 mini splits with a ' + caption + ' indoor unit';
 
                 var imgBox = document.createElement('div');
                 imgBox.className = 'model-card-image';
@@ -200,21 +224,31 @@
                 label.textContent = caption;
                 card.appendChild(label);
 
+                function isActive() {
+                    if (wallCard) return isWallSelected(product, api);
+                    return String(api.getFilterValue(TYPE_1_FILTER) || '') === type;
+                }
                 function syncActive() {
-                    var active =
-                        String(api.getFilterValue(TYPE_1_FILTER) || '') === type;
-                    card.classList.toggle('is-active', active);
+                    card.classList.toggle('is-active', isActive());
                 }
                 syncActive();
                 api.onFilterChange(syncActive);
 
                 card.addEventListener('click', function () {
-                    var current = String(api.getFilterValue(TYPE_1_FILTER) || '');
-                    if (current === type) {
-                        api.setFilter(TYPE_1_FILTER, null);
+                    var values = {};
+                    if (isActive()) {
+                        // Clicking the selected card clears it.
+                        values[TYPE_1_FILTER] = null;
+                        values[STYLE_FILTER] = null;
+                        values[SERIES_FILTER] = null;
+                        api.setFilters(values);
                         return;
                     }
-                    pickSingleType(data, api, type);
+                    values[TYPE_1_FILTER] = type;
+                    values[STYLE_FILTER] = wallCard ? WALL : null;
+                    values[SERIES_FILTER] = null;
+                    values[SYSTEM_FILTER] = SINGLE;
+                    setFiltersKeepingMatches(data, api, values);
                 });
 
                 gallery.appendChild(card);
@@ -238,16 +272,46 @@
         }
     };
 
-    // A 1:1 indoor unit type from a photo card or the series guide: also
-    // picks 1:1 Mini Splits, and drops any other filter the person set
-    // that the new type has no match for (a 3 ton size when switching
-    // to a series that stops at 2 tons), rather than landing on an
-    // empty schedule.
-    function pickSingleType(data, api, type) {
+    // A wall mounted series from the guide (null = every wall series):
+    // also picks 1:1 Mini Splits and Wall Mounted, and drops any other
+    // filter the person set that the series has no match for (a 3 ton
+    // size when switching to a series that stops at 2 tons), rather than
+    // landing on an empty schedule.
+    function pickWallSeries(data, api, name) {
         var values = {};
-        values[TYPE_1_FILTER] = type;
+        values[SERIES_FILTER] = name;
+        values[STYLE_FILTER] = WALL;
+        values[TYPE_1_FILTER] = null;
         values[SYSTEM_FILTER] = SINGLE;
         setFiltersKeepingMatches(data, api, values);
+    }
+
+    // { TYPE (INDOOR UNIT #1) value: wallSeriesGuide row }.
+    function wallSeriesByType(product) {
+        var out = {};
+        ((product && product.wallSeriesGuide) || []).forEach(function (s) {
+            (s.types || []).forEach(function (t) { out[t] = s; });
+        });
+        return out;
+    }
+
+    // The wall mounted series row in effect: the WALL MOUNTED SERIES
+    // filter, else the row of the TYPE (INDOOR UNIT #1) value (picked in
+    // the dropdown or by the need search).
+    function currentWallSeries(product, api) {
+        var name = api.getFilterValue(SERIES_FILTER);
+        var rows = (product && product.wallSeriesGuide) || [];
+        for (var i = 0; i < rows.length; i++) {
+            if (name !== null && name !== undefined && rows[i].name === String(name)) return rows[i];
+        }
+        return wallSeriesByType(product)[String(api.getFilterValue(TYPE_1_FILTER) || '')] || null;
+    }
+
+    // Wall Mounted selected (1:1 only): the style, a series or a wall type.
+    function isWallSelected(product, api) {
+        if (systemValue(api) !== SINGLE) return false;
+        return String(api.getFilterValue(STYLE_FILTER) || '') === WALL ||
+               !!currentWallSeries(product, api);
     }
 
     // api.setFilters(values), keeping each other filter the person set
@@ -376,11 +440,6 @@
         var series = (product && product.wallSeriesGuide) || [];
         if (!series.length) return null;
 
-        var allTypes = {};
-        series.forEach(function (s) {
-            (s.types || []).forEach(function (t) { allTypes[t] = s; });
-        });
-
         var panel = document.createElement('section');
         panel.className = 'ms-wall-guide';
         panel.setAttribute('aria-label', 'Wall mounted series comparison');
@@ -393,7 +452,7 @@
         head.appendChild(h);
         var sub = document.createElement('p');
         sub.className = 'ms-wg-intro';
-        sub.textContent = 'Another series may fit the job better. Click a series name to show its selections.';
+        sub.textContent = 'Click a series name to show only that series. Click it again to show every wall mounted series.';
         head.appendChild(sub);
         // Hide / show the table (it pushes the schedule down); the choice
         // holds for the browser session.
@@ -442,11 +501,10 @@
             btn.type = 'button';
             btn.className = 'ms-wg-pick';
             btn.textContent = s.name;
-            btn.title = 'Show ' + s.name + ' wall mounted selections';
+            btn.title = 'Show only ' + s.name + ' wall mounted selections';
             btn.addEventListener('click', function () {
-                var current = String(api.getFilterValue(TYPE_1_FILTER) || '');
-                if ((s.types || []).indexOf(current) !== -1) return;
-                pickSingleType(data, api, s.types[0]);
+                var active = currentWallSeries(product, api) === s;
+                pickWallSeries(data, api, active ? null : s.name);
             });
             nameTd.appendChild(btn);
             var best = document.createElement('div');
@@ -495,7 +553,7 @@
             tr.appendChild(td);
 
             tbody.appendChild(tr);
-            rows.push({ tr: tr, btn: btn, types: s.types || [] });
+            rows.push({ tr: tr, btn: btn, series: s });
         });
         table.appendChild(tbody);
         scroller.appendChild(table);
@@ -519,11 +577,11 @@
         syncCollapsed();
 
         function sync() {
-            var current = String(api.getFilterValue(TYPE_1_FILTER) || '');
-            var show = systemValue(api) === SINGLE && !!allTypes[current];
+            var show = isWallSelected(product, api);
+            var current = show ? currentWallSeries(product, api) : null;
             panel.hidden = !show;
             rows.forEach(function (r) {
-                var active = show && r.types.indexOf(current) !== -1;
+                var active = r.series === current;
                 r.tr.classList.toggle('is-active', active);
                 r.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
             });
@@ -597,7 +655,8 @@
     function indoorUnitResets(data) {
         var out = {};
         (data.filterColumns || []).forEach(function (fc) {
-            if (fc.name === UNIT_COUNT_FILTER || PER_UNIT_FILTER_RE.test(fc.name)) {
+            if (fc.name === UNIT_COUNT_FILTER || PER_UNIT_FILTER_RE.test(fc.name) ||
+                fc.name === STYLE_FILTER || fc.name === SERIES_FILTER) {
                 out[fc.name] = null;
             }
         });

@@ -108,26 +108,26 @@
             // SYSTEM TYPE (1:1 Mini Splits / Multi Splits) is made on the
             // site (mini_splits.js prepareData) and driven by the two
             // buttons above the photo cards - no dropdown.
-            galleryOnlyFilters: ['SYSTEM TYPE'],
+            // INDOOR UNIT STYLE and WALL MOUNTED SERIES are made on the site
+            // too (prepareData, from wallSeriesGuide below): every wall
+            // mounted type reads "Wall Mounted" (so the one wall card shows
+            // them all) and carries its guide row's series name (so a
+            // series button in the guide shows e.g. Oterra HP and AC).
+            galleryOnlyFilters: ['SYSTEM TYPE', 'INDOOR UNIT STYLE', 'WALL MOUNTED SERIES'],
             // Indoor-unit-type picker gallery rendered above the filters
             // on the browse page (see JS/mini_splits.js), shown only
             // while 1:1 Mini Splits is selected. `type` must match a TYPE
             // (INDOOR UNIT #1) filter value exactly - clicking a card
             // filters the schedule to that 1:1 indoor type; `label` is
-            // the caption when it differs (the Sky Air wall unit is plain
-            // "Wall Mounted" in MINI SPLIT DATA.xlsx).
+            // the caption when it differs.
+            // The card with `wallSeries: true` stands for every type in
+            // wallSeriesGuide: clicking it shows all wall mounted systems
+            // and opens the guide, whose series names narrow to one series.
             // Photos are the indoor-unit shots from the submittal PDFs,
-            // flood-filled onto black like the Price "(Black)" renders.
+            // cut out onto black like the Price "(Black)" renders.
             typeGallery: [
-                { type: 'Wall Mounted (Oterra HP)',   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg?v=20261211b' },
-                { type: 'Wall Mounted (Oterra AC)',   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg?v=20261211b' },
-                { type: 'Wall Mounted (Aurora)',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Aurora).jpg?v=20261211b' },
-                { type: 'Wall Mounted (Atmosphera)',  picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Atmosphera).jpg?v=20261211b' },
-                { type: 'Wall Mounted (Oterra 115V)', picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra 115V).jpg?v=20261211b' },
-                { type: 'Wall Mounted (Polara)',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Polara).jpg?v=20261211b' },
-                { type: 'Wall Mounted (Entra)',       picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Entra).jpg?v=20261211b' },
-                { type: 'Wall Mounted', label: 'Wall Mounted (Sky Air)',
-                                                      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Sky Air).jpg?v=20261211b' },
+                { label: 'Wall Mounted', wallSeries: true,
+                  picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg?v=20261211b' },
                 { type: 'Cassette',                   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Cassette.jpg' },
                 { type: 'Ducted Concealed',           picture: 'DATA/PICTURES/MINI SPLIT TYPES/Ducted Concealed.jpg' },
                 { type: 'Floor Mounted - Black', label: 'Floor Mounted (Black)',
@@ -138,8 +138,9 @@
             // Wall mounted series guide: shown under the photo cards while
             // any wall mounted card is selected, so the person can see how
             // the series differ and switch to a better fit. Rows in this
-            // order (rearrange the entries to reorder the table); `types` are the TYPE (INDOOR UNIT #1) values the row
-            // covers (the first is the one its "Show" button picks).
+            // order (rearrange the entries to reorder the table); `types` are
+            // the TYPE (INDOOR UNIT #1) values the row
+            // covers; the series name button shows all of them.
             // Sizes, SEER2 / EER2 / HSPF2 and line set limits are read
             // from the schedule data; the rest is from the Dec 2026
             // engineering manuals and submittals (ASSETS/MINI SPLITS).
