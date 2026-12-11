@@ -110,18 +110,124 @@
             // buttons above the photo cards - no dropdown.
             galleryOnlyFilters: ['SYSTEM TYPE'],
             // Indoor-unit-type picker gallery rendered above the filters
-            // on the browse page (see JS/mini_splits.js), hidden while
-            // Multi Splits is selected. `type` must match a TYPE (INDOOR
-            // UNIT #1) filter value exactly - clicking a card filters the
-            // schedule to that 1:1 indoor type.
+            // on the browse page (see JS/mini_splits.js), shown only
+            // while 1:1 Mini Splits is selected. `type` must match a TYPE
+            // (INDOOR UNIT #1) filter value exactly - clicking a card
+            // filters the schedule to that 1:1 indoor type; `label` is
+            // the caption when it differs (the Sky Air wall unit is plain
+            // "Wall Mounted" in MINI SPLIT DATA.xlsx).
             // Photos are the indoor-unit shots from the submittal PDFs,
             // flood-filled onto black like the Price "(Black)" renders.
             typeGallery: [
-                { type: 'Wall Mounted',          picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted.jpg' },
-                { type: 'Cassette',              picture: 'DATA/PICTURES/MINI SPLIT TYPES/Cassette.jpg' },
-                { type: 'Ducted Concealed',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Ducted Concealed.jpg' },
-                { type: 'Floor Mounted (Black)', picture: 'DATA/PICTURES/MINI SPLIT TYPES/Floor Mounted (Black).jpg' },
-                { type: 'Floor Mounted (White)', picture: 'DATA/PICTURES/MINI SPLIT TYPES/Floor Mounted (White).jpg' }
+                { type: 'Wall Mounted (Oterra HP)',   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg' },
+                { type: 'Wall Mounted (Oterra AC)',   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra).jpg' },
+                { type: 'Wall Mounted (Aurora)',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Aurora).jpg' },
+                { type: 'Wall Mounted (Atmosphera)',  picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Atmosphera).jpg' },
+                { type: 'Wall Mounted (Oterra 115V)', picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Oterra 115V).jpg' },
+                { type: 'Wall Mounted (Polara)',      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Polara).jpg' },
+                { type: 'Wall Mounted (Entra)',       picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Entra).jpg' },
+                { type: 'Wall Mounted', label: 'Wall Mounted (Sky Air)',
+                                                      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Wall Mounted (Sky Air).jpg' },
+                { type: 'Cassette',                   picture: 'DATA/PICTURES/MINI SPLIT TYPES/Cassette.jpg' },
+                { type: 'Ducted Concealed',           picture: 'DATA/PICTURES/MINI SPLIT TYPES/Ducted Concealed.jpg' },
+                { type: 'Floor Mounted - Black', label: 'Floor Mounted (Black)',
+                                                      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Floor Mounted (Black).jpg' },
+                { type: 'Floor Mounted - White', label: 'Floor Mounted (White)',
+                                                      picture: 'DATA/PICTURES/MINI SPLIT TYPES/Floor Mounted (White).jpg' }
+            ],
+            // Wall mounted series guide: shown under the photo cards while
+            // any wall mounted card is selected, so the person can see how
+            // the series differ and switch to a better fit. Rows in this
+            // order (rearrange the entries to reorder the table); `types` are the TYPE (INDOOR UNIT #1) values the row
+            // covers (the first is the one its "Show" button picks).
+            // Sizes, SEER2 / EER2 / HSPF2 and line set limits are read
+            // from the schedule data; the rest is from the Dec 2026
+            // engineering manuals and submittals (ASSETS/MINI SPLITS).
+            wallSeriesGuide: [
+                {
+                    name: 'Oterra',
+                    types: ['Wall Mounted (Oterra HP)', 'Wall Mounted (Oterra AC)'],
+                    bestFor: 'The standard choice up to 2 tons. Heat pump or cooling only. Above 2 tons, see Polara.',
+                    cooling: ['50 to 118°F (¾-1 T), 50 to 122°F (1½-2 T)',
+                              'To -4°F with wind baffle'],
+                    heating: ['5 to 65°F WB'],
+                    width: '30-5/8" (¾-1 T), 39-3/8" (1½-2 T)',
+                    notes: ['Heat pump or cooling only',
+                            'Built-in Wi-Fi',
+                            'Warranty: 12 yr registered residential / 5 yr commercial']
+                },
+                {
+                    name: 'Aurora',
+                    types: ['Wall Mounted (Aurora)'],
+                    bestFor: 'Cold climates. Oterra-size indoor unit, but keeps heating down to -13°F.',
+                    cooling: ['50 to 115°F',
+                              'To -4°F with air direction grille'],
+                    heating: ['-13 to 60°F WB', '100% heating capacity at 5°F (Daikin)'],
+                    width: '30-5/16" (¾-1 T), 39" (1¼-2 T)',
+                    notes: ['Heat pump only',
+                            'Built-in Wi-Fi',
+                            'Warranty: 12 yr registered residential / 5 yr commercial']
+                },
+                {
+                    name: 'Atmosphera',
+                    types: ['Wall Mounted (Atmosphera)'],
+                    bestFor: 'Premium. Highest efficiency, cold climate heating and the longest ductless line sets.',
+                    cooling: ['50 to 115°F (100% capacity at 115°F)',
+                              'To -4°F with air direction grille'],
+                    heating: ['-13 to 64°F WB', '100% heating capacity at 5°F (Daikin)'],
+                    width: '36-1/4" (¾-1 T), 43-5/16" (1½-2 T) - wider than Oterra',
+                    notes: ['Heat pump only',
+                            'Intelligent Eye occupancy sensor, 3-D / Coanda airflow, Hybrid Cooling (dehumidifies at low load), quiet outdoor mode, weekly timer',
+                            'Built-in Wi-Fi',
+                            'Warranty: 12 yr limited parts & compressor']
+                },
+                {
+                    name: 'Oterra 115V',
+                    types: ['Wall Mounted (Oterra 115V)'],
+                    bestFor: 'Only where 208/230V isn\'t available. Runs on a 115V / 15A circuit.',
+                    cooling: ['50 to 115°F', 'No low ambient cooling option'],
+                    heating: ['5 to 65°F WB'],
+                    width: '30-5/16"',
+                    notes: ['Heat pump only, ¾-1 T',
+                            'Flareless line set joints',
+                            'Wi-Fi is an optional adaptor',
+                            'Warranty: 12 yr']
+                },
+                {
+                    name: 'Polara',
+                    types: ['Wall Mounted (Polara)'],
+                    bestFor: 'Large rooms. The only ductless wall mounted series at 2½ and 3 tons, heat pump or cooling only.',
+                    cooling: ['50 to 115°F',
+                              'To -4°F (heat pump) or -22°F (cooling only) with air direction grille'],
+                    heating: ['5 to 64°F WB'],
+                    width: '48-13/16" - the widest wall unit',
+                    notes: ['Heat pump or cooling only',
+                            'Intelligent Eye occupancy sensor, 3-D airflow, quiet outdoor mode, weekly timer',
+                            'No Wi-Fi option (wired or central controls via adaptor)']
+                },
+                {
+                    name: 'Entra',
+                    types: ['Wall Mounted (Entra)'],
+                    bestFor: 'Budget / entry level. Lowest efficiency and only 33 ft of vertical separation.',
+                    cooling: ['50 to 115°F', 'No low ambient cooling (engineering manual)'],
+                    heating: ['5 to 64°F WB'],
+                    width: '30-5/8" (¾-1 T), 39-3/8" (1½-2 T)',
+                    notes: ['Heat pump only',
+                            'Wi-Fi and titanium apatite filter are options',
+                            'Warranty: 10 yr registered residential / 5 yr commercial']
+                },
+                {
+                    name: 'Sky Air',
+                    types: ['Wall Mounted'],
+                    bestFor: 'Light commercial. Very long line sets on the Sky Air RZA outdoor unit.',
+                    cooling: ['23 to 122°F'],
+                    heating: ['-4 to 60°F WB'],
+                    width: '44-1/8"',
+                    notes: ['Heat pump only, 1½-2 T',
+                            'Dual point power (indoor and outdoor units powered separately)',
+                            'Wired controller, built-in refrigerant leak sensor',
+                            'Warranty: 10 yr limited parts & compressor']
+                }
             ]
         },
         {

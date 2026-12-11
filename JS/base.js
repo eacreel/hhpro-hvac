@@ -35,6 +35,13 @@
          the LC RTU "Configure"). getSel() returns the selection the
          row is showing now (kW / heat size dropdowns swap it).
          Returns an array of elements, or null for none.
+     browseGate(filterValues, data)
+         Browse page only: return { title, hint } to hold the page on a
+         prompt instead of a schedule - the filter bar, chips, status
+         line and schedule all hide until the hook returns null (mini
+         splits wait for 1:1 Mini Splits or Multi Splits to be picked).
+         Skipped while a model filter (quick lookup) or a Design
+         Search row to focus is in play.
      generatedDocs(selection, data)
          Documents built in the browser for a row, read at click
          time: [{ name, filename, generate }] (see docs.js), or null.
@@ -781,8 +788,37 @@
             modelChipContainer.appendChild(chip);
         }
 
+        // The product's browseGate (mini splits: pick a system type
+        // first), or null when the schedule should show.
+        function currentGate() {
+            if (!introExt || typeof introExt.browseGate !== 'function') return null;
+            if (modelFilter || (params && params.focusSelectionId)) return null;
+            return introExt.browseGate(filterValues, data) || null;
+        }
+
         function refreshSchedule() {
             scheduleWrap.innerHTML = '';
+            var gate = currentGate();
+            filterBarContainer.hidden = !!gate;
+            filterChipsContainer.hidden = !!gate;
+            statusLine.hidden = !!gate;
+            if (gate) {
+                var prompt = document.createElement('div');
+                prompt.className = 'hh-empty zero-results browse-gate';
+                prompt.appendChild(HHpro.UI.icon('arrow-up'));
+                var promptTitle = document.createElement('div');
+                promptTitle.className = 'hh-empty-title';
+                promptTitle.textContent = gate.title || '';
+                prompt.appendChild(promptTitle);
+                if (gate.hint) {
+                    var promptHint = document.createElement('div');
+                    promptHint.className = 'hh-empty-hint';
+                    promptHint.textContent = gate.hint;
+                    prompt.appendChild(promptHint);
+                }
+                scheduleWrap.appendChild(prompt);
+                return;
+            }
             var visible = applyFilters(data.selections || [], filterValues);
             if (modelFilter) {
                 visible = isMultiSchedule

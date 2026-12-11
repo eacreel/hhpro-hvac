@@ -946,6 +946,165 @@
     flex: 0 0 168px;
 }
 
+/* Mini splits before a system type is picked (base.js browseGate): the
+   prompt under the two buttons, in place of the schedule. */
+.browse-gate {
+    margin-top: var(--space-md);
+}
+
+/* Intro + wall mounted series guide, stacked. */
+.ms-intro-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+/* ---- Wall mounted series guide (JS/mini_splits.js) ---- */
+.ms-wall-guide {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md);
+}
+
+.ms-wall-guide[hidden] {
+    display: none;
+}
+
+.ms-wg-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.ms-wg-title {
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    margin: 0;
+}
+
+.ms-wall-guide.is-collapsed .ms-wg-head {
+    margin-bottom: 0;
+}
+
+.ms-wg-body[hidden],
+.ms-wg-intro[hidden] {
+    display: none;
+}
+
+.ms-wg-toggle {
+    margin-left: auto;
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 2px var(--space-sm);
+    font: inherit;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.ms-wg-toggle:hover {
+    color: var(--color-text);
+    border-color: var(--color-primary-light);
+}
+
+.ms-wg-intro,
+.ms-wg-foot {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+.ms-wg-foot {
+    margin-top: var(--space-xs);
+}
+
+.ms-wg-scroll {
+    overflow-x: auto;
+}
+
+.ms-wg-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-xs);
+    line-height: 1.35;
+}
+
+.ms-wg-table th,
+.ms-wg-table td {
+    padding: 5px var(--space-sm);
+    border-top: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.ms-wg-table thead th {
+    border-top: none;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-size: 11px;
+    vertical-align: bottom;
+}
+
+.ms-wg-table tbody tr.is-active {
+    background-color: rgba(91, 169, 216, 0.12);
+    box-shadow: inset 3px 0 0 var(--color-primary-light);
+}
+
+.ms-wg-series {
+    min-width: 180px;
+    max-width: 230px;
+    font-weight: 400;
+}
+
+.ms-wg-pick {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-primary-light);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ms-wg-pick[aria-pressed="true"] {
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: default;
+}
+
+.ms-wg-pick:focus-visible {
+    outline: 2px solid var(--color-primary-light);
+    outline-offset: 2px;
+}
+
+.ms-wg-best {
+    color: var(--color-text-muted);
+    margin-top: 2px;
+}
+
+.ms-wg-num {
+    white-space: nowrap;
+}
+
+.ms-wg-sub {
+    color: var(--color-text-muted);
+}
+
+.ms-wg-notes {
+    margin: 0;
+    padding-left: 1.1em;
+    min-width: 220px;
+}
+
 /* Phones: the switch goes back above the cards, side by side. */
 @media (max-width: 640px) {
     .ms-intro {

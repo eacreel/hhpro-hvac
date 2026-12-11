@@ -38,6 +38,11 @@
             ['line', { x1: 19, y1: 12, x2: 5, y2: 12 }],
             ['polyline', { points: '12 19 5 12 12 5' }]
         ],
+        // Mini splits: "pick a system type above" prompt
+        'arrow-up': [
+            ['line', { x1: 12, y1: 19, x2: 12, y2: 5 }],
+            ['polyline', { points: '5 12 12 5 19 12' }]
+        ],
         'log-out': [
             ['path', { d: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' }],
             ['polyline', { points: '16 17 21 12 16 7' }],

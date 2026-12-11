@@ -16,12 +16,15 @@
      "1:1 Mini Splits" (one indoor unit) or "Multi Splits" (2-5).
      It has no dropdown (data.js galleryOnlyFilters); the two
      buttons are its control.
-   - Picking NUMBER OF INDOOR UNITS > 1 leaves only multi splits,
-     so base.js auto-selects SYSTEM TYPE = Multi Splits: the
-     button lights up and the photo cards hide, as if clicked.
-   - The photo cards (TYPE (INDOOR UNIT #1)) are 1:1 indoor unit
-     types: they show unless Multi Splits is selected, and picking
-     one also selects 1:1 Mini Splits.
+   - The page opens on the two buttons alone (browseGate): no
+     filter bar, photo cards or schedule until one is picked.
+   - Multi Splits: dropdown filters only. 1:1 Mini Splits: the
+     photo cards (TYPE (INDOOR UNIT #1), 1:1 indoor unit types,
+     one card per wall mounted series) plus the dropdowns.
+   - While a wall mounted card is selected, the wall mounted series
+     guide (data.js wallSeriesGuide) shows under the cards: sizes,
+     efficiency and line sets from the data, operating ranges and
+     other differences from the manuals, a button per series.
 
    Mini splits DO customize which filters are visible:
    - By default, all "(INDOOR UNIT #n)" filters are hidden.
@@ -135,44 +138,66 @@
             return base;
         },
 
+        // Nothing to browse until a system type is picked: the page opens
+        // on the two buttons alone (base.js hides the filter bar, status
+        // line and schedule while this returns a prompt).
+        browseGate: function (filterValues) {
+            var v = filterValues[SYSTEM_FILTER];
+            if (v !== null && v !== undefined && v !== '') return null;
+            return {
+                title: 'Pick 1:1 Mini Splits or Multi Splits above to see selections.',
+                hint: '1:1 Mini Splits have one indoor unit per outdoor unit. ' +
+                      'Multi Splits run 2 to 5 indoor units off one outdoor unit.'
+            };
+        },
+
         /**
          * Above the filter bar: the system type switch (1:1 Mini Splits /
-         * Multi Splits) over the indoor unit type photo cards (same look
-         * and mechanics as the diffuser model gallery, compact size).
-         * Clicking a photo card sets TYPE (INDOOR UNIT #1) to that type;
-         * clicking the active card clears it.
+         * Multi Splits) beside the indoor unit type photo cards (same look
+         * and mechanics as the diffuser model gallery, compact size), and
+         * under them the wall mounted series guide.
+         * - The cards show only while 1:1 Mini Splits is selected.
+         * - Clicking a card sets TYPE (INDOOR UNIT #1) to that type;
+         *   clicking the active card clears it.
+         * - The guide (data.js wallSeriesGuide) shows while a wall mounted
+         *   type is selected.
          */
         buildIntroSection: function (product, data, api) {
+            var stack = document.createElement('div');
+            stack.className = 'ms-intro-stack';
+
             var wrap = document.createElement('div');
             wrap.className = 'ms-intro';
+            stack.appendChild(wrap);
 
             wrap.appendChild(buildSystemSwitch(data, api));
 
             var cards = (product && product.typeGallery) || [];
-            if (!cards.length) return wrap;
+            if (!cards.length) return stack;
 
             var gallery = document.createElement('div');
             gallery.className = 'model-gallery model-gallery-compact';
 
             cards.forEach(function (cardDef) {
                 var type = String(cardDef.type);
+                var caption = String(cardDef.label || type);
 
                 var card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'model-card';
-                card.title = 'Show only 1:1 mini splits with a ' + type + ' indoor unit';
+                card.title = 'Show only 1:1 mini splits with a ' + caption + ' indoor unit';
 
                 var imgBox = document.createElement('div');
                 imgBox.className = 'model-card-image';
                 var img = new Image();
-                img.alt = type;
+                img.alt = caption;
                 img.src = cardDef.picture;
                 imgBox.appendChild(img);
                 card.appendChild(imgBox);
 
                 var label = document.createElement('div');
                 label.className = 'model-card-label';
-                label.textContent = type;
+                label.textContent = caption;
                 card.appendChild(label);
 
                 function syncActive() {
@@ -189,32 +214,324 @@
                         api.setFilter(TYPE_1_FILTER, null);
                         return;
                     }
-                    // The cards are 1:1 indoor unit types: picking one also
-                    // picks 1:1 Mini Splits when no system type is set.
-                    var values = {};
-                    values[TYPE_1_FILTER] = type;
-                    if (systemValue(api) !== SINGLE) values[SYSTEM_FILTER] = SINGLE;
-                    api.setFilters(values);
+                    pickSingleType(data, api, type);
                 });
 
                 gallery.appendChild(card);
             });
 
-            // The photo cards go away while Multi Splits is selected,
-            // whether by its button or by picking 2+ indoor units.
-            // With the cards gone the two buttons sit side by side (one
-            // short row) instead of stacked beside the cards.
+            // The photo cards show only while 1:1 Mini Splits is selected.
+            // Without them the two buttons sit side by side (one short
+            // row) instead of stacked beside the cards.
             function syncGallery() {
-                gallery.hidden = systemValue(api) === MULTI;
+                gallery.hidden = systemValue(api) !== SINGLE;
                 wrap.classList.toggle('is-compact', gallery.hidden);
             }
             syncGallery();
             api.onFilterChange(syncGallery);
 
             wrap.appendChild(gallery);
-            return wrap;
+
+            var guide = buildWallSeriesGuide(product, data, api);
+            if (guide) stack.appendChild(guide);
+            return stack;
         }
     };
+
+    // A 1:1 indoor unit type from a photo card or the series guide: also
+    // picks 1:1 Mini Splits, and drops any other filter the person set
+    // that the new type has no match for (a 3 ton size when switching
+    // to a series that stops at 2 tons), rather than landing on an
+    // empty schedule.
+    function pickSingleType(data, api, type) {
+        var values = {};
+        values[TYPE_1_FILTER] = type;
+        values[SYSTEM_FILTER] = SINGLE;
+        setFiltersKeepingMatches(data, api, values);
+    }
+
+    // api.setFilters(values), keeping each other filter the person set
+    // (not auto-picked) only while systems still match it together with
+    // values and the filters kept before it.
+    function setFiltersKeepingMatches(data, api, values) {
+        var kept = {};
+        Object.keys(values).forEach(function (k) {
+            if (values[k] !== null && values[k] !== undefined) kept[k] = values[k];
+        });
+        (data.filterColumns || []).forEach(function (fc) {
+            if (fc.name in values) return;
+            var v = api.getFilterValue(fc.name);
+            if (v === null || v === undefined || api.isAutoFilter(fc.name)) return;
+            var test = {};
+            Object.keys(kept).forEach(function (k) { test[k] = kept[k]; });
+            test[fc.name] = v;
+            if (HHpro.Schedule.applyFilters(data.selections || [], test).length) {
+                kept[fc.name] = v;
+            } else {
+                values[fc.name] = null;
+            }
+        });
+        api.setFilters(values);
+    }
+
+    // ---------------------------------------------------------------
+    // Wall mounted series guide
+    // ---------------------------------------------------------------
+
+    var TON_FRACTIONS = { 0.25: '\u00BC', 0.5: '\u00BD', 0.75: '\u00BE' };
+
+    // 0.75 -> "3/4" glyph, 1.5 -> "1 1/2" glyph, 2 -> "2".
+    function formatTons(t) {
+        var whole = Math.floor(t);
+        var frac = TON_FRACTIONS[Math.round((t - whole) * 100) / 100] || '';
+        if (!frac) return String(t);
+        return (whole ? String(whole) : '') + frac;
+    }
+
+    function tonRange(list) {
+        if (!list.length) return '';
+        var lo = list[0], hi = list[list.length - 1];
+        return lo === hi ? formatTons(lo) : formatTons(lo) + '-' + formatTons(hi);
+    }
+
+    function numRange(list, digits) {
+        if (!list.length) return '-';
+        var lo = Math.min.apply(null, list), hi = Math.max.apply(null, list);
+        return lo === hi ? lo.toFixed(digits) : lo.toFixed(digits) + '-' + hi.toFixed(digits);
+    }
+
+    // Per series row: the sizes, SEER2 / EER2 / HSPF2 ranges and line set
+    // limits of its 1:1 systems in the schedule data.
+    function seriesFacts(data, types) {
+        var want = {};
+        types.forEach(function (t) { want[t] = true; });
+        var tons = {}, seer = [], eer = [], hspf = [], lines = {};
+        (data.selections || []).forEach(function (sel) {
+            if (!sel.rows || sel.rows.length !== 1) return;
+            var row = sel.rows[0];
+            var fd = row.filterData || {};
+            if (!want[String(fd[TYPE_1_FILTER])]) return;
+            var t = parseFloat(fd['SIZE (OUTDOOR UNIT)']);
+            if (!isNaN(t)) tons[t] = true;
+            // SEER2/EER2/HSPF2 column: "21.0 / 12.5 / 10.2" ("-" when
+            // cooling only).
+            var ratings = [seer, eer, hspf];
+            String((row.scheduleData || {}).T || '').split('/').forEach(function (part, i) {
+                var n = parseFloat(part);
+                if (!isNaN(n) && ratings[i]) ratings[i].push(n);
+            });
+            var rd = row.refrigerantData || {};
+            var v = rd['MAX VERTICAL SEPARATION (ODU TO IDU) (FT)'];
+            var tot = rd['MAX TOTAL LINE SET (FT)'];
+            if (v !== undefined && tot !== undefined && !isNaN(t)) {
+                var key = v + '|' + tot;
+                (lines[key] = lines[key] || { v: v, tot: tot, tons: [] }).tons.push(t);
+            }
+        });
+        var tonList = Object.keys(tons).map(Number).sort(function (a, b) { return a - b; });
+        var groups = Object.keys(lines).map(function (k) {
+            var g = lines[k];
+            g.tons = g.tons.filter(function (x, i, a) { return a.indexOf(x) === i; })
+                           .sort(function (a, b) { return a - b; });
+            return g;
+        }).sort(function (a, b) { return a.tons[0] - b.tons[0]; });
+        return {
+            sizes: tonRange(tonList),
+            seer: numRange(seer, 1),
+            eer: numRange(eer, 1),
+            hspf: numRange(hspf, 1),
+            lines: groups.map(function (g) {
+                var txt = g.v + "' / " + g.tot + "'";
+                return groups.length > 1 ? txt + ' (' + tonRange(g.tons) + ' T)' : txt;
+            })
+        };
+    }
+
+    // One line per entry; with `muteRest`, lines after the first are the
+    // smaller, muted qualifiers ("To -4F with wind baffle").
+    function cellLines(td, lines, muteRest) {
+        (lines || []).forEach(function (text, i) {
+            var div = document.createElement('div');
+            if (muteRest && i > 0) div.className = 'ms-wg-sub';
+            div.textContent = text;
+            td.appendChild(div);
+        });
+    }
+
+    var GUIDE_COLLAPSED_KEY = 'hhpro.msWallGuideCollapsed';
+
+    function isGuideCollapsed() {
+        try { return sessionStorage.getItem(GUIDE_COLLAPSED_KEY) === '1'; } catch (e) { return false; }
+    }
+
+    function setGuideCollapsed(on) {
+        try { sessionStorage.setItem(GUIDE_COLLAPSED_KEY, on ? '1' : '0'); } catch (e) { /* private mode */ }
+    }
+
+    // The guide panel. Built once; shown while TYPE (INDOOR UNIT #1)
+    // holds one of the guide's types (and 1:1 Mini Splits is selected),
+    // with the selected series' row marked. Each series name is a button
+    // that switches the schedule to that series.
+    function buildWallSeriesGuide(product, data, api) {
+        var series = (product && product.wallSeriesGuide) || [];
+        if (!series.length) return null;
+
+        var allTypes = {};
+        series.forEach(function (s) {
+            (s.types || []).forEach(function (t) { allTypes[t] = s; });
+        });
+
+        var panel = document.createElement('section');
+        panel.className = 'ms-wall-guide';
+        panel.setAttribute('aria-label', 'Wall mounted series comparison');
+
+        var head = document.createElement('div');
+        head.className = 'ms-wg-head';
+        var h = document.createElement('h2');
+        h.className = 'ms-wg-title';
+        h.textContent = 'Wall mounted series - key differences';
+        head.appendChild(h);
+        var sub = document.createElement('p');
+        sub.className = 'ms-wg-intro';
+        sub.textContent = 'Another series may fit the job better. Click a series name to show its selections.';
+        head.appendChild(sub);
+        // Hide / show the table (it pushes the schedule down); the choice
+        // holds for the browser session.
+        var toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'ms-wg-toggle';
+        toggle.addEventListener('click', function () {
+            setGuideCollapsed(!isGuideCollapsed());
+            syncCollapsed();
+        });
+        head.appendChild(toggle);
+        panel.appendChild(head);
+
+        var body = document.createElement('div');
+        body.className = 'ms-wg-body';
+        panel.appendChild(body);
+
+        var scroller = document.createElement('div');
+        scroller.className = 'ms-wg-scroll';
+        var table = document.createElement('table');
+        table.className = 'ms-wg-table';
+
+        var thead = document.createElement('thead');
+        var hr = document.createElement('tr');
+        ['Series', 'Sizes (tons)', 'SEER2 / EER2 / HSPF2', 'Max line set (vertical / total)',
+         'Cooling operating range (outdoor)', 'Heating operating range (outdoor)',
+         'Indoor unit width', 'Other differences'].forEach(function (text) {
+            var th = document.createElement('th');
+            th.scope = 'col';
+            th.textContent = text;
+            hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        var tbody = document.createElement('tbody');
+        var rows = [];
+        series.forEach(function (s) {
+            var facts = seriesFacts(data, s.types || []);
+            var tr = document.createElement('tr');
+
+            var nameTd = document.createElement('th');
+            nameTd.scope = 'row';
+            nameTd.className = 'ms-wg-series';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ms-wg-pick';
+            btn.textContent = s.name;
+            btn.title = 'Show ' + s.name + ' wall mounted selections';
+            btn.addEventListener('click', function () {
+                var current = String(api.getFilterValue(TYPE_1_FILTER) || '');
+                if ((s.types || []).indexOf(current) !== -1) return;
+                pickSingleType(data, api, s.types[0]);
+            });
+            nameTd.appendChild(btn);
+            var best = document.createElement('div');
+            best.className = 'ms-wg-best';
+            best.textContent = s.bestFor || '';
+            nameTd.appendChild(best);
+            tr.appendChild(nameTd);
+
+            var td;
+            td = document.createElement('td');
+            td.className = 'ms-wg-num';
+            td.textContent = facts.sizes || '-';
+            tr.appendChild(td);
+
+            td = document.createElement('td');
+            td.className = 'ms-wg-num';
+            cellLines(td, [facts.seer + ' / ' + facts.eer + ' / ' + facts.hspf]);
+            tr.appendChild(td);
+
+            td = document.createElement('td');
+            td.className = 'ms-wg-num';
+            cellLines(td, facts.lines.length ? facts.lines : ['-']);
+            tr.appendChild(td);
+
+            td = document.createElement('td');
+            cellLines(td, s.cooling, true);
+            tr.appendChild(td);
+
+            td = document.createElement('td');
+            cellLines(td, s.heating, true);
+            tr.appendChild(td);
+
+            td = document.createElement('td');
+            td.textContent = s.width || '-';
+            tr.appendChild(td);
+
+            td = document.createElement('td');
+            var ul = document.createElement('ul');
+            ul.className = 'ms-wg-notes';
+            (s.notes || []).forEach(function (n) {
+                var li = document.createElement('li');
+                li.textContent = n;
+                ul.appendChild(li);
+            });
+            td.appendChild(ul);
+            tr.appendChild(td);
+
+            tbody.appendChild(tr);
+            rows.push({ tr: tr, btn: btn, types: s.types || [] });
+        });
+        table.appendChild(tbody);
+        scroller.appendChild(table);
+        body.appendChild(scroller);
+
+        var foot = document.createElement('p');
+        foot.className = 'ms-wg-foot';
+        foot.textContent = 'Line set limits are from the outdoor unit data. Operating ranges are ' +
+            'outdoor air: cooling in \u00B0F dry bulb, heating in \u00B0F wet bulb. ' +
+            'See each series\' engineering manual (Docs) for full details.';
+        body.appendChild(foot);
+
+        function syncCollapsed() {
+            var collapsed = isGuideCollapsed();
+            body.hidden = collapsed;
+            sub.hidden = collapsed;
+            panel.classList.toggle('is-collapsed', collapsed);
+            toggle.textContent = collapsed ? 'Show comparison' : 'Hide comparison';
+            toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        }
+        syncCollapsed();
+
+        function sync() {
+            var current = String(api.getFilterValue(TYPE_1_FILTER) || '');
+            var show = systemValue(api) === SINGLE && !!allTypes[current];
+            panel.hidden = !show;
+            rows.forEach(function (r) {
+                var active = show && r.types.indexOf(current) !== -1;
+                r.tr.classList.toggle('is-active', active);
+                r.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        }
+        sync();
+        api.onFilterChange(sync);
+        return panel;
+    }
 
     function systemValue(api) {
         var v = api.getFilterValue(SYSTEM_FILTER);
@@ -267,22 +584,7 @@
                 values[SYSTEM_FILTER] = def.value;
                 // Outdoor unit filters the user set: keep each one only if
                 // systems of the new type still match it.
-                var kept = {};
-                kept[SYSTEM_FILTER] = def.value;
-                (data.filterColumns || []).forEach(function (fc) {
-                    if (fc.name in values) return;
-                    var v = api.getFilterValue(fc.name);
-                    if (v === null || v === undefined || api.isAutoFilter(fc.name)) return;
-                    var test = {};
-                    Object.keys(kept).forEach(function (k) { test[k] = kept[k]; });
-                    test[fc.name] = v;
-                    if (HHpro.Schedule.applyFilters(data.selections || [], test).length) {
-                        kept[fc.name] = v;
-                    } else {
-                        values[fc.name] = null;
-                    }
-                });
-                api.setFilters(values);
+                setFiltersKeepingMatches(data, api, values);
             });
 
             group.appendChild(btn);

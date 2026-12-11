@@ -335,9 +335,30 @@
             if (type && (single || f.zones > 1)) {
                 var want = type;
                 if (type === 'FLOOR MOUNTED' && single) {
-                    want = /\bblack\b/.test(f.text) ? 'FLOOR MOUNTED (BLACK)' : 'FLOOR MOUNTED (WHITE)';
+                    want = /\bblack\b/.test(f.text) ? 'FLOOR MOUNTED - BLACK' : 'FLOOR MOUNTED - WHITE';
                 }
-                setText(p, data, 'TYPE (INDOOR UNIT #1)', want);
+                // 1:1 wall mounted units come in series (Dec 2026): a named
+                // series, else Oterra - the standard choice (Polara above 2 tons); the page's
+                // series guide then shows the alternatives. (Plain "Wall
+                // Mounted" is the Sky Air unit on 1:1, any wall unit on
+                // multi splits.)
+                if (type === 'WALL MOUNTED' && single) {
+                    var t = f.text;
+                    if (/\baurora\b/.test(t)) want = 'WALL MOUNTED (AURORA)';
+                    else if (/\batmosphera\b/.test(t)) want = 'WALL MOUNTED (ATMOSPHERA)';
+                    else if (/\bentra\b/.test(t)) want = 'WALL MOUNTED (ENTRA)';
+                    else if (/\bsky\s*air\b/.test(t)) want = 'WALL MOUNTED';
+                    else if (/\bpolara\b/.test(t) || tonsOf(f) >= 2.5) want = 'WALL MOUNTED (POLARA)';
+                    else if (String(f.volt) === '115') want = 'WALL MOUNTED (OTERRA 115V)';
+                    else if (f.coolingOnly) want = 'WALL MOUNTED (OTERRA AC)';
+                    else want = 'WALL MOUNTED (OTERRA HP)';
+                }
+                // The chip keeps the series' own capitals ("Oterra HP").
+                var chip = /^WALL MOUNTED \(/.test(want)
+                    ? 'Wall Mounted (' + titleCase(want.slice(14, -1))
+                        .replace(/\bHp\b/, 'HP').replace(/\bAc\b/, 'AC').replace(/\b115v\b/, '115V') + ')'
+                    : null;
+                setText(p, data, 'TYPE (INDOOR UNIT #1)', want, chip);
             }
             return finish(p);
         },
