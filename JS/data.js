@@ -185,7 +185,7 @@
                     name: 'Oterra 115V',
                     types: ['Wall Mounted (Oterra 115V)'],
                     bestFor: 'Only where 208/230V isn\'t available. Runs on a 115V / 15A circuit.',
-                    cooling: ['50 to 115°F', { text: 'No low ambient cooling option', highlight: true }],
+                    cooling: ['50 to 115°F', { text: 'No low ambient cooling', highlight: true }],
                     heating: ['5 to 65°F WB'],
                     width: '30-5/16"',
                     notes: ['Heat pump only, ¾-1 T',
