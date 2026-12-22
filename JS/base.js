@@ -583,7 +583,8 @@
             var intro = introExt.buildIntroSection(product, data, {
                 setFilter: function (name, value) { onUserFilterChange(name, value); },
                 // Several filters at once ({ name: value or null }), as one
-                // user change with a single redraw (the mini split system
+                // user change with a single redraw. A value can be a list
+                // (matches any of them: mini split wall series). (The system
                 // type switch also resets the indoor unit filters).
                 setFilters: function (values) { onUserFiltersChange(values); },
                 getFilterValue: function (name) { return filterValues[name]; },
@@ -651,21 +652,25 @@
             visible.forEach(function (fc) {
                 var v = filterValues[fc.name];
                 if (v === null || v === undefined || autoSelectedNames[fc.name]) return;
-                var chip = document.createElement('button');
-                chip.type = 'button';
-                chip.className = 'filter-chip';
                 var galleryOnly = isGalleryOnlyFilter(product.productKey, fc.name);
-                var text = (galleryOnly ? '' : displayLabel(fc.name) + ': ') + formatNumber(v);
-                chip.title = 'Remove this filter';
-                chip.setAttribute('aria-label', 'Remove filter ' + text);
-                var label = document.createElement('span');
-                label.textContent = text;
-                chip.appendChild(label);
-                chip.appendChild(HHpro.UI.icon('x'));
-                chip.addEventListener('click', function () {
-                    onUserFilterChange(fc.name, null);
+                // A filter holding a list gets one chip per value.
+                [].concat(v).forEach(function (one, i, all) {
+                    var chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'filter-chip';
+                    var text = (galleryOnly ? '' : displayLabel(fc.name) + ': ') + formatNumber(one);
+                    chip.title = 'Remove this filter';
+                    chip.setAttribute('aria-label', 'Remove filter ' + text);
+                    var label = document.createElement('span');
+                    label.textContent = text;
+                    chip.appendChild(label);
+                    chip.appendChild(HHpro.UI.icon('x'));
+                    chip.addEventListener('click', function () {
+                        var rest = all.filter(function (x) { return x !== one; });
+                        onUserFilterChange(fc.name, rest.length ? rest : null);
+                    });
+                    filterChipsContainer.appendChild(chip);
                 });
-                filterChipsContainer.appendChild(chip);
             });
         }
 
@@ -1212,6 +1217,10 @@
                 var target = filterValues[key];
                 var v = row0Filters[key];
                 if (v === undefined || v === null) return false;
+                // A list matches any of its values (mini split wall series).
+                if (Array.isArray(target)) {
+                    return target.some(function (t) { return String(v) === String(t); });
+                }
                 return String(v) === String(target);
             });
         });

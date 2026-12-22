@@ -1008,7 +1008,31 @@
     display: none;
 }
 
-/* Folded after a series pick: names the series being shown. */
+/* No series picked yet: the panel asks for one before anything else. */
+.ms-wall-guide.is-picking {
+    border-color: var(--color-primary-light);
+    box-shadow: 0 0 0 1px var(--color-primary-light);
+}
+
+.ms-wall-guide.is-picking .ms-wg-head {
+    align-items: center;
+    margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-md)) var(--space-sm);
+    padding: 10px var(--space-md);
+    background-color: var(--color-primary);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.ms-wall-guide.is-picking .ms-wg-title {
+    font-size: var(--font-size-lg);
+    color: #fff;
+}
+
+.ms-wall-guide.is-picking .ms-wg-intro {
+    font-size: var(--font-size-sm);
+    color: #fff;
+}
+
+/* Names the series being shown. */
 .ms-wg-picked {
     margin: 0;
     font-size: var(--font-size-sm);
@@ -1039,6 +1063,10 @@
     color: #fff;
     cursor: pointer;
     transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ms-wg-toggle[hidden] {
+    display: none;
 }
 
 .ms-wg-toggle::after {
@@ -1104,6 +1132,28 @@
     box-shadow: inset 3px 0 0 var(--color-primary-light);
 }
 
+/* Checkbox column: the label fills the cell (bigger target). */
+.ms-wg-table td.ms-wg-check {
+    padding: 0;
+    width: 1%;
+}
+
+.ms-wg-check label {
+    display: flex;
+    justify-content: center;
+    padding: 5px var(--space-sm) var(--space-md);
+    cursor: pointer;
+}
+
+.ms-wg-check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    border-radius: 3px;
+    box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
 .ms-wg-series {
     min-width: 180px;
     max-width: 230px;
@@ -1123,12 +1173,6 @@
     text-underline-offset: 2px;
 }
 
-.ms-wg-pick[aria-pressed="true"] {
-    color: var(--color-text);
-    text-decoration: none;
-    cursor: default;
-}
-
 .ms-wg-pick:focus-visible {
     outline: 2px solid var(--color-primary-light);
     outline-offset: 2px;
@@ -1145,6 +1189,18 @@
 
 .ms-wg-sub {
     color: var(--color-text-muted);
+}
+
+/* A limitation to notice before picking the series (data.js
+   highlight: true). */
+.ms-wg-flag {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
 .ms-wg-notes {

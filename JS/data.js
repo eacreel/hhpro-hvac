@@ -121,8 +121,8 @@
             // filters the schedule to that 1:1 indoor type; `label` is
             // the caption when it differs.
             // The card with `wallSeries: true` stands for every type in
-            // wallSeriesGuide: clicking it shows all wall mounted systems
-            // and opens the guide, whose series names narrow to one series.
+            // wallSeriesGuide: clicking it opens the guide, where one or more
+            // series must be picked before the schedule shows.
             // Photos are the indoor-unit shots from the submittal PDFs,
             // cut out onto black like the Price "(Black)" renders.
             typeGallery: [
@@ -140,7 +140,9 @@
             // the series differ and switch to a better fit. Rows in this
             // order (rearrange the entries to reorder the table); `types` are
             // the TYPE (INDOOR UNIT #1) values the row
-            // covers; the series name button shows all of them.
+            // covers; checking the series shows all of them. A cooling /
+            // heating / notes line is a string, or { text, highlight: true }
+            // for a limitation that should stand out.
             // Sizes, SEER2 / EER2 / HSPF2 and line set limits are read
             // from the schedule data; the rest is from the Dec 2026
             // engineering manuals and submittals (ASSETS/MINI SPLITS).
@@ -162,7 +164,7 @@
                     bestFor: 'Cold climates. Oterra-size indoor unit, but keeps heating down to -13°F.',
                     cooling: ['50 to 115°F',
                               'To -4°F with air direction grille'],
-                    heating: ['-13 to 60°F WB', '100% heating capacity at 5°F (Daikin)'],
+                    heating: ['-13 to 60°F WB', '100% heating capacity at 5°F'],
                     width: '30-5/16" (¾-1 T), 39" (1¼-2 T)',
                     notes: ['Heat pump only',
                             'Built-in Wi-Fi']
@@ -173,23 +175,22 @@
                     bestFor: 'Premium. Highest efficiency, cold climate heating and the longest ductless line sets.',
                     cooling: ['50 to 115°F (100% capacity at 115°F)',
                               'To -4°F with air direction grille'],
-                    heating: ['-13 to 64°F WB', '100% heating capacity at 5°F (Daikin)'],
+                    heating: ['-13 to 64°F WB', '100% heating capacity at 5°F'],
                     width: '36-1/4" (¾-1 T), 43-5/16" (1½-2 T) - wider than Oterra',
                     notes: ['Heat pump only',
-                            'Intelligent Eye occupancy sensor, 3-D / Coanda airflow, Hybrid Cooling (dehumidifies at low load), quiet outdoor mode, weekly timer',
+                            'Intelligent Eye occupancy sensor, Hybrid Cooling (dehumidifies at low load), quiet outdoor mode, weekly timer',
                             'Built-in Wi-Fi']
                 },
                 {
                     name: 'Oterra 115V',
                     types: ['Wall Mounted (Oterra 115V)'],
                     bestFor: 'Only where 208/230V isn\'t available. Runs on a 115V / 15A circuit.',
-                    cooling: ['50 to 115°F', 'No low ambient cooling option'],
+                    cooling: ['50 to 115°F', { text: 'No low ambient cooling option', highlight: true }],
                     heating: ['5 to 65°F WB'],
                     width: '30-5/16"',
                     notes: ['Heat pump only, ¾-1 T',
-                            'Flareless line set joints',
                             'Wi-Fi is an optional adaptor',
-                            'Not compatible with a BAS interface']
+                            { text: 'Not compatible with a BAS interface', highlight: true }]
                 },
                 {
                     name: 'Polara',
@@ -200,19 +201,18 @@
                     heating: ['5 to 64°F WB'],
                     width: '48-13/16" - the widest wall unit',
                     notes: ['Heat pump or cooling only',
-                            'Intelligent Eye occupancy sensor, 3-D airflow, quiet outdoor mode, weekly timer',
+                            'Intelligent Eye occupancy sensor, quiet outdoor mode, weekly timer',
                             'No Wi-Fi option (wired or central controls via adaptor)']
                 },
                 {
                     name: 'Entra',
                     types: ['Wall Mounted (Entra)'],
                     bestFor: 'Budget / entry level. Lowest efficiency and only 33 ft of vertical separation.',
-                    cooling: ['50 to 115°F', 'No low ambient cooling (engineering manual)'],
+                    cooling: ['50 to 115°F', { text: 'No low ambient cooling', highlight: true }],
                     heating: ['5 to 64°F WB'],
                     width: '30-5/8" (¾-1 T), 39-3/8" (1½-2 T)',
                     notes: ['Heat pump only',
-                            'Wi-Fi and titanium apatite filter are options',
-                            'Not compatible with a BAS interface']
+                            { text: 'Not compatible with a BAS interface', highlight: true }]
                 },
                 {
                     name: 'Sky Air',

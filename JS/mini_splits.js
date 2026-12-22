@@ -28,9 +28,10 @@
    - While Wall Mounted is selected, the wall mounted series guide
      (data.js wallSeriesGuide) shows under the cards: sizes,
      efficiency and line sets from the data, operating ranges and
-     other differences from the manuals. Its series names are the
-     series picker (WALL MOUNTED SERIES); clicking the selected one
-     goes back to every wall series.
+     other differences from the manuals. It is the series picker
+     (WALL MOUNTED SERIES, a list of names): a checkbox per series
+     for one or more, or a click on a name for that series alone.
+     The schedule stays hidden (browseGate) until one is picked.
 
    Mini splits DO customize which filters are visible:
    - By default, all "(INDOOR UNIT #n)" filters are hidden.
@@ -161,10 +162,20 @@
 
         // Nothing to browse until a system type is picked: the page opens
         // on the two buttons alone (base.js hides the filter bar, status
-        // line and schedule while this returns a prompt).
+        // line and schedule while this returns a prompt). Same for Wall
+        // Mounted until a series is picked in the guide.
         browseGate: function (filterValues) {
             var v = filterValues[SYSTEM_FILTER];
-            if (v !== null && v !== undefined && v !== '') return null;
+            if (v !== null && v !== undefined && v !== '') {
+                // Wall Mounted: a series has to be picked in the guide.
+                var product = HHpro.Data.getProduct('mini_splits');
+                var get = { getFilterValue: function (name) { return filterValues[name]; } };
+                if (!isWallSelected(product, get) || currentWallSeries(product, get).length) return null;
+                return {
+                    title: 'Select a wall mounted series above to see selections.',
+                    hint: 'Check one or more series, or click a series name to show only that one.'
+                };
+            }
             return {
                 title: 'Pick 1:1 Mini Splits or Multi Splits above to see selections.',
                 hint: '1:1 Mini Splits have one indoor unit per outdoor unit. ' +
@@ -208,7 +219,7 @@
                 card.type = 'button';
                 card.className = 'model-card';
                 card.title = wallCard
-                    ? 'Show 1:1 wall mounted mini splits (every series) and compare the series'
+                    ? 'Compare the 1:1 wall mounted series and pick one or more'
                     : 'Show only 1:1 mini splits with a ' + caption + ' indoor unit';
 
                 var imgBox = document.createElement('div');
@@ -272,18 +283,24 @@
         }
     };
 
-    // A wall mounted series from the guide (null = every wall series):
-    // also picks 1:1 Mini Splits and Wall Mounted, and drops any other
-    // filter the person set that the series has no match for (a 3 ton
-    // size when switching to a series that stops at 2 tons), rather than
-    // landing on an empty schedule.
-    function pickWallSeries(data, api, name) {
+    // The wall mounted series picked in the guide (a list of names, []
+    // for none): also picks 1:1 Mini Splits and Wall Mounted, and drops
+    // any other filter the person set that one of the series has no match
+    // for (a 3 ton size when adding a series that stops at 2 tons), so
+    // every checked series shows in the schedule. With none, it drops
+    // filters only one series matches: that series would be picked again
+    // automatically and its box could never be cleared.
+    function pickWallSeries(data, api, names) {
         var values = {};
-        values[SERIES_FILTER] = name;
+        values[SERIES_FILTER] = names.length ? names : null;
         values[STYLE_FILTER] = WALL;
         values[TYPE_1_FILTER] = null;
         values[SYSTEM_FILTER] = SINGLE;
-        setFiltersKeepingMatches(data, api, values);
+        setFiltersKeepingMatches(data, api, values, function (matches) {
+            var found = {};
+            matches.forEach(function (sel) { found[sel.rows[0].filterData[SERIES_FILTER]] = true; });
+            return Object.keys(found).length >= (names.length || 2);
+        });
     }
 
     // { TYPE (INDOOR UNIT #1) value: wallSeriesGuide row }.
@@ -295,29 +312,32 @@
         return out;
     }
 
-    // The wall mounted series row in effect: the WALL MOUNTED SERIES
-    // filter, else the row of the TYPE (INDOOR UNIT #1) value (picked in
-    // the dropdown or by the need search).
+    // The wall mounted series rows in effect, in guide order: the WALL
+    // MOUNTED SERIES filter (one name or a list), else the row of the TYPE
+    // (INDOOR UNIT #1) value (picked in the dropdown or by the need
+    // search). [] when none is.
     function currentWallSeries(product, api) {
-        var name = api.getFilterValue(SERIES_FILTER);
-        var rows = (product && product.wallSeriesGuide) || [];
-        for (var i = 0; i < rows.length; i++) {
-            if (name !== null && name !== undefined && rows[i].name === String(name)) return rows[i];
-        }
-        return wallSeriesByType(product)[String(api.getFilterValue(TYPE_1_FILTER) || '')] || null;
+        var names = [].concat(api.getFilterValue(SERIES_FILTER) || []);
+        var rows = ((product && product.wallSeriesGuide) || []).filter(function (s) {
+            return names.indexOf(s.name) !== -1;
+        });
+        if (rows.length) return rows;
+        var byType = wallSeriesByType(product)[String(api.getFilterValue(TYPE_1_FILTER) || '')];
+        return byType ? [byType] : [];
     }
 
     // Wall Mounted selected (1:1 only): the style, a series or a wall type.
     function isWallSelected(product, api) {
         if (systemValue(api) !== SINGLE) return false;
         return String(api.getFilterValue(STYLE_FILTER) || '') === WALL ||
-               !!currentWallSeries(product, api);
+               currentWallSeries(product, api).length > 0;
     }
 
     // api.setFilters(values), keeping each other filter the person set
     // (not auto-picked) only while systems still match it together with
-    // values and the filters kept before it.
-    function setFiltersKeepingMatches(data, api, values) {
+    // values and the filters kept before it. `enough(matches)` can ask for
+    // more than one match.
+    function setFiltersKeepingMatches(data, api, values, enough) {
         var kept = {};
         Object.keys(values).forEach(function (k) {
             if (values[k] !== null && values[k] !== undefined) kept[k] = values[k];
@@ -329,7 +349,8 @@
             var test = {};
             Object.keys(kept).forEach(function (k) { test[k] = kept[k]; });
             test[fc.name] = v;
-            if (HHpro.Schedule.applyFilters(data.selections || [], test).length) {
+            var matches = HHpro.Schedule.applyFilters(data.selections || [], test);
+            if (enough ? enough(matches) : matches.length) {
                 kept[fc.name] = v;
             } else {
                 values[fc.name] = null;
@@ -414,12 +435,25 @@
     // One line per entry; with `muteRest`, lines after the first are the
     // smaller, muted qualifiers ("To -4F with wind baffle").
     function cellLines(td, lines, muteRest) {
-        (lines || []).forEach(function (text, i) {
+        (lines || []).forEach(function (line, i) {
             var div = document.createElement('div');
             if (muteRest && i > 0) div.className = 'ms-wg-sub';
-            div.textContent = text;
+            fillLine(div, line);
             td.appendChild(div);
         });
+    }
+
+    // A guide line: a string, or { text, highlight: true } for a
+    // limitation that should stand out.
+    function fillLine(el, line) {
+        if (!line || !line.highlight) {
+            el.textContent = line && line.text !== undefined ? line.text : line;
+            return;
+        }
+        var mark = document.createElement('mark');
+        mark.className = 'ms-wg-flag';
+        mark.textContent = line.text;
+        el.appendChild(mark);
     }
 
     var GUIDE_COLLAPSED_KEY = 'hhpro.msWallGuideCollapsed';
@@ -432,10 +466,10 @@
         try { sessionStorage.setItem(GUIDE_COLLAPSED_KEY, on ? '1' : '0'); } catch (e) { /* private mode */ }
     }
 
-    // The guide panel. Built once; shown while TYPE (INDOOR UNIT #1)
-    // holds one of the guide's types (and 1:1 Mini Splits is selected),
-    // with the selected series' row marked. Each series name is a button
-    // that switches the schedule to that series.
+    // The guide panel. Built once; shown while Wall Mounted (and 1:1 Mini
+    // Splits) is selected, with the picked series' rows checked and marked.
+    // Until one is picked the heading asks for it. Each row's checkbox
+    // adds / removes that series; its name shows that series alone.
     function buildWallSeriesGuide(product, data, api) {
         var series = (product && product.wallSeriesGuide) || [];
         if (!series.length) return null;
@@ -448,19 +482,18 @@
         head.className = 'ms-wg-head';
         var h = document.createElement('h2');
         h.className = 'ms-wg-title';
-        h.textContent = 'Wall mounted series - key differences';
         head.appendChild(h);
         var sub = document.createElement('p');
         sub.className = 'ms-wg-intro';
-        sub.textContent = 'Click a series name to show only that series. Click it again to show every wall mounted series.';
         head.appendChild(sub);
-        // While folded with a series picked: which one ("Showing Aurora").
+        // With series picked: which ones ("Showing Oterra, Aurora").
         var picked = document.createElement('p');
         picked.className = 'ms-wg-picked';
         picked.hidden = true;
         head.appendChild(picked);
-        // Hide / show the table (it pushes the schedule down); the choice
-        // holds for the browser session.
+        // Fold the table to get to the schedule under it, or open it again.
+        // Only there once a series is picked: before that there is no
+        // schedule to show.
         var toggle = document.createElement('button');
         toggle.type = 'button';
         toggle.className = 'ms-wg-toggle';
@@ -482,7 +515,7 @@
 
         var thead = document.createElement('thead');
         var hr = document.createElement('tr');
-        ['Series', 'Sizes (tons)', 'SEER2 / EER2 / HSPF2', 'Max line set (vertical / total)',
+        ['Select', 'Series', 'Sizes (tons)', 'SEER2 / EER2 / HSPF2', 'Max line set (vertical / total)',
          'Cooling operating range (outdoor)', 'Heating operating range (outdoor)',
          'Indoor unit width', 'Other differences'].forEach(function (text) {
             var th = document.createElement('th');
@@ -495,9 +528,31 @@
 
         var tbody = document.createElement('tbody');
         var rows = [];
+        var keepOpen = false;   // true while a checkbox changes the filters
         series.forEach(function (s) {
             var facts = seriesFacts(data, s.types || []);
             var tr = document.createElement('tr');
+
+            var checkTd = document.createElement('td');
+            checkTd.className = 'ms-wg-check';
+            // The label fills the cell, so a near miss still ticks the box.
+            var checkLabel = document.createElement('label');
+            var check = document.createElement('input');
+            check.type = 'checkbox';
+            check.setAttribute('aria-label', 'Show ' + s.name + ' selections');
+            check.addEventListener('change', function () {
+                var names = currentWallSeries(product, api)
+                    .filter(function (row) { return row !== s; })
+                    .map(function (row) { return row.name; });
+                if (check.checked) names.push(s.name);
+                // The table stays open, so more series can be checked.
+                keepOpen = true;
+                pickWallSeries(data, api, names);
+                keepOpen = false;
+            });
+            checkLabel.appendChild(check);
+            checkTd.appendChild(checkLabel);
+            tr.appendChild(checkTd);
 
             var nameTd = document.createElement('th');
             nameTd.scope = 'row';
@@ -508,8 +563,9 @@
             btn.textContent = s.name;
             btn.title = 'Show only ' + s.name + ' wall mounted selections';
             btn.addEventListener('click', function () {
-                var active = currentWallSeries(product, api) === s;
-                pickWallSeries(data, api, active ? null : s.name);
+                // Straight to this series' schedule.
+                setGuideCollapsed(true);
+                pickWallSeries(data, api, [s.name]);
             });
             nameTd.appendChild(btn);
             var best = document.createElement('div');
@@ -551,14 +607,14 @@
             ul.className = 'ms-wg-notes';
             (s.notes || []).forEach(function (n) {
                 var li = document.createElement('li');
-                li.textContent = n;
+                fillLine(li, n);
                 ul.appendChild(li);
             });
             td.appendChild(ul);
             tr.appendChild(td);
 
             tbody.appendChild(tr);
-            rows.push({ tr: tr, btn: btn, series: s });
+            rows.push({ tr: tr, check: check, series: s });
         });
         table.appendChild(tbody);
         scroller.appendChild(table);
@@ -576,33 +632,41 @@
             body.hidden = collapsed;
             sub.hidden = collapsed;
             panel.classList.toggle('is-collapsed', collapsed);
-            toggle.textContent = collapsed ? 'Show comparison' : 'Hide comparison';
+            toggle.textContent = collapsed ? 'Change series / compare' : 'View schedule';
             toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-            picked.hidden = !collapsed || !picked.textContent;
         }
-        syncCollapsed();
 
-        // The table is the series picker: it folds away once a series is
-        // picked (the schedule moves up to it) and opens again when the
-        // pick is cleared back to every wall series. "Show comparison"
-        // still opens it by hand in between.
-        var lastSeries;
+        // Open while no series is picked. Checking boxes leaves it open
+        // ("View schedule" folds it); a series picked any other way (its
+        // name, the search by need, the only one matching the filters)
+        // folds it so the schedule moves up.
+        var hadSeries = false;
         function sync() {
             var show = isWallSelected(product, api);
-            var current = show ? currentWallSeries(product, api) : null;
+            var current = show ? currentWallSeries(product, api) : [];
+            var picking = !current.length;
             panel.hidden = !show;
-            if (show && current !== lastSeries) {
-                setGuideCollapsed(!!current);
-                syncCollapsed();
-            }
-            lastSeries = show ? current : undefined;
-            picked.hidden = !current || !isGuideCollapsed();
-            picked.textContent = current ? 'Showing ' + current.name : '';
+            if (picking) setGuideCollapsed(false);
+            else if (!hadSeries && !keepOpen) setGuideCollapsed(true);
+            hadSeries = !picking;
+
+            panel.classList.toggle('is-picking', picking);
+            h.textContent = picking
+                ? 'Select one or more wall mounted series to continue'
+                : 'Wall mounted series - key differences';
+            sub.textContent = picking
+                ? 'Check the box next to each series you want, or click a series name to go straight to it.'
+                : 'Check more series to add them, or click a series name to show only that one.';
+            picked.hidden = picking;
+            picked.textContent = picking ? '' : 'Showing ' +
+                current.map(function (s) { return s.name; }).join(', ');
+            toggle.hidden = picking;
             rows.forEach(function (r) {
-                var active = r.series === current;
+                var active = current.indexOf(r.series) !== -1;
                 r.tr.classList.toggle('is-active', active);
-                r.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                r.check.checked = active;
             });
+            syncCollapsed();
         }
         sync();
         api.onFilterChange(sync);
