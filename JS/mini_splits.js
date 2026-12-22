@@ -183,6 +183,17 @@
             };
         },
 
+        // TYPE (INDOOR UNIT #1) names the series picked in the guide rather
+        // than "All", so it doesn't look like a type is still to be picked.
+        // Picking a type in it narrows to that type; this option goes back
+        // to every picked series.
+        allOptionLabel: function (name, filterValues) {
+            if (name !== TYPE_1_FILTER) return null;
+            var names = [].concat(filterValues[SERIES_FILTER] || []);
+            if (!names.length) return null;
+            return 'Selected: ' + (names.length > 3 ? names.length + ' series' : names.join(', '));
+        },
+
         /**
          * Above the filter bar: the system type switch (1:1 Mini Splits /
          * Multi Splits) beside the indoor unit type photo cards (same look
@@ -545,6 +556,8 @@
                     .filter(function (row) { return row !== s; })
                     .map(function (row) { return row.name; });
                 if (check.checked) names.push(s.name);
+                names = series.map(function (row) { return row.name; })
+                    .filter(function (n) { return names.indexOf(n) !== -1; });
                 // The table stays open, so more series can be checked.
                 keepOpen = true;
                 pickWallSeries(data, api, names);
@@ -645,6 +658,17 @@
             var show = isWallSelected(product, api);
             var current = show ? currentWallSeries(product, api) : [];
             var picking = !current.length;
+
+            // The type picked in the dropdown can narrow the checked series
+            // to one. If that series is then removed (its chip), the type
+            // goes too, rather than leaving an empty schedule.
+            var typeSeries = wallSeriesByType(product)[String(api.getFilterValue(TYPE_1_FILTER) || '')];
+            if (typeSeries && !picking && current.indexOf(typeSeries) === -1) {
+                var drop = {};
+                drop[TYPE_1_FILTER] = null;
+                api.setFilters(drop);   // runs sync again
+                return;
+            }
             panel.hidden = !show;
             if (picking) setGuideCollapsed(false);
             else if (!hadSeries && !keepOpen) setGuideCollapsed(true);
@@ -658,8 +682,11 @@
                 ? 'Check the box next to each series you want, or click a series name to go straight to it.'
                 : 'Check more series to add them, or click a series name to show only that one.';
             picked.hidden = picking;
-            picked.textContent = picking ? '' : 'Showing ' +
-                current.map(function (s) { return s.name; }).join(', ');
+            var pickedNames = current.map(function (s) { return s.name; }).join(', ');
+            picked.textContent = picking ? ''
+                : (typeSeries && current.length > 1)
+                    ? 'Showing ' + typeSeries.name + ' only (selected: ' + pickedNames + ')'
+                    : 'Showing ' + pickedNames;
             toggle.hidden = picking;
             rows.forEach(function (r) {
                 var active = current.indexOf(r.series) !== -1;

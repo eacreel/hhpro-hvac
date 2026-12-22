@@ -42,6 +42,11 @@
          splits wait for 1:1 Mini Splits or Multi Splits to be picked).
          Skipped while a model filter (quick lookup) or a Design
          Search row to focus is in play.
+     allOptionLabel(filterName, filterValues)
+         Browse page only: text for a dropdown's "All" option when a
+         pick made elsewhere already limits it (mini split wall series
+         checked in the guide), so it doesn't read as unset. The
+         dropdown is then marked as set. null = plain "All".
      generatedDocs(selection, data)
          Documents built in the browser for a row, read at click
          time: [{ name, filename, generate }] (see docs.js), or null.
@@ -758,7 +763,10 @@
                 return !isGalleryOnlyFilter(product.productKey, fc.name);
             });
             var bar = buildFilterBar(data, dropdowns, filterValues, onUserFilterChange, onClearAllFilters,
-                                     designSearchHandler());
+                                     designSearchHandler(), function (name) {
+                return introExt && typeof introExt.allOptionLabel === 'function'
+                    ? introExt.allOptionLabel(name, filterValues) : null;
+            });
             filterBarContainer.innerHTML = '';
             filterBarContainer.appendChild(bar);
         }
@@ -1063,7 +1071,7 @@
     // Filter bar
     // ---------------------------------------------------------------
 
-    function buildFilterBar(data, visibleFilters, filterValues, onChange, onClearAll, onDesignSearch) {
+    function buildFilterBar(data, visibleFilters, filterValues, onChange, onClearAll, onDesignSearch, allLabelFor) {
         var bar = document.createElement('div');
         bar.className = 'filter-bar';
 
@@ -1092,7 +1100,8 @@
 
             var allOpt = document.createElement('option');
             allOpt.value = '__all__';
-            allOpt.textContent = 'All';
+            var allLabel = allLabelFor ? allLabelFor(fc.name) : null;
+            allOpt.textContent = allLabel || 'All';
             select.appendChild(allOpt);
 
             options.forEach(function (v) {
@@ -1104,8 +1113,8 @@
                 select.appendChild(opt);
             });
 
-            if (hasValue) {
-                select.value = String(current);
+            if (hasValue) select.value = String(current);
+            if (hasValue || allLabel) {
                 // Mark constraining filters so the bar shows at a glance
                 // which dropdowns are set vs. on "All" (styled in
                 // products.css via .is-active).
